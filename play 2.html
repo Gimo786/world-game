@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planet</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1220;--panel:#121C2F;--line:#22304A;--text:#E7EDF7;--dim:#9AA9C2;--amber:#F5B942;--teal:#3DD6C6;--red:#F0616D;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(150px + env(safe-area-inset-bottom))}
+h1,.h{font-family:"Space Grotesk",Inter,sans-serif}
+header{padding:20px 20px 8px}
+h1{margin:4px 0 0;font-size:28px}
+.dim{color:var(--dim);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;min-height:40px}
+input{width:calc(100% - 32px);margin:8px 16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px}
+#notice{display:none;margin:8px 16px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;word-break:break-word}
+#notice a{color:var(--amber)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 16px}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--dim);font-size:14px}
+.tabs button.on{background:var(--amber);color:#1A1203;border-color:var(--amber);font-weight:600}
+.legend{padding:6px 20px 8px}
+#list{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.c{display:flex;align-items:center;gap:12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.c.me{border:1.5px solid var(--amber)}
+.rk{width:24px;text-align:center}
+.av{width:40px;height:40px;border-radius:50%;background:#1B2A44;display:flex;align-items:center;justify-content:center;font-size:22px}
+.mid{flex:1;min-width:0}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b{height:4px;border-radius:2px;background:var(--line);margin-top:5px}
+.b i{display:block;height:4px;border-radius:2px}
+.sc{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--amber)}
+.pick{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:var(--amber);color:#1A1203;font-weight:600}
+#mine{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 16px;background:var(--bg);display:none}
+#pageCountry,#pageWar{display:none;padding:8px 16px}
+#bigscore{font-family:"Space Grotesk",sans-serif;font-size:44px;font-weight:700;color:var(--amber);text-align:center;margin-top:12px}
+#tapbtn{display:block;margin:16px auto;width:176px;height:176px;border-radius:50%;border:0;background:var(--amber);box-shadow:0 0 0 10px rgba(245,185,66,.18);color:#1A1203;font:700 20px "Space Grotesk",Inter,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#tapbtn:active{transform:scale(.96)}
+#tapbtn:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.row2{display:flex;gap:10px;margin-top:12px}
+.row2 .card{flex:1;margin:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:48px;background:none;border:0;color:var(--dim);font-size:14px}
+nav button.on{color:var(--amber);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="dim" id="clockline"></div><select id="lang" aria-label="Language"></select></div>
+  <h1 id="title"></h1>
+  <div class="dim" id="me"></div>
+</header>
+<div id="notice"></div>
+<section id="pageRank">
+  <input id="q" type="search">
+  <nav class="tabs" id="tabs" style="position:static;border:0;padding:4px 16px"></nav>
+  <div class="dim legend"><span style="color:var(--teal)">●</span> <span id="l1"></span> &nbsp; <span style="color:var(--red)">●</span> <span id="l2"></span></div>
+  <div id="list"></div>
+  <div id="mine"></div>
+</section>
+<section id="pageCountry">
+  <h2 class="h" id="cname" style="margin:8px 0 0;font-size:26px"></h2>
+  <div id="bigscore"></div>
+  <div class="dim" id="ptslabel" style="text-align:center"></div>
+  <button id="tapbtn"></button>
+  <div class="dim" style="display:flex;justify-content:space-between"><span id="leftlabel"></span><span id="leftnum"></span></div>
+  <div class="b" style="height:6px"><i id="leftbar" style="height:6px;background:var(--amber)"></i></div>
+  <div class="card"><b class="h" id="fundt"></b><div class="h" id="fundn" style="font-size:24px;color:var(--red);margin:6px 0"></div><div class="dim" id="fundnote"></div></div>
+  <div class="row2"><div class="card"><div class="dim" id="s1"></div><b class="h" id="v1" style="font-size:22px;color:var(--teal)"></b></div><div class="card"><div class="dim" id="s2"></div><b class="h" id="v2" style="font-size:22px;color:var(--red)"></b></div></div>
+</section>
+<section id="pageWar">
+  <div class="card"><b class="h" id="wart"></b><p class="dim" id="warp" style="font-size:15px;line-height:1.6"></p></div>
+</section>
+<nav id="nav"></nav>
+<script>
+const SB_URL = 'https://yivhclypqltmymgksfvo.supabase.co';
+const SB_KEY = 'sb_publishable_jEDqnt3B6jZ4aOMRtQSZQw_RpYtxVg1';
+const BOT = 'https://t.me/bronza_gameioBot';
+const DAILY = 1500;
+const ISO = 'RU,DE,FR,GB,IT,ES,UA,PL,RO,NL,BE,CZ,GR,PT,SE,HU,AT,BY,CH,BG,RS,DK,FI,SK,NO,IE,HR,BA,AL,LT,MD,SI,LV,MK,EE,LU,ME,MT,IS,AD,LI,MC,SM,VA,CY,CN,IN,ID,PK,BD,JP,PH,VN,TR,IR,TH,MM,KR,IQ,AF,SA,UZ,MY,YE,NP,KP,LK,SY,KZ,KH,JO,AZ,AE,TJ,IL,LA,LB,SG,KG,TM,GE,MN,OM,PS,KW,QA,AM,BH,TL,BT,BN,MV,NG,ET,EG,CD,TZ,ZA,KE,UG,DZ,SD,MA,AO,MZ,GH,MG,CI,CM,NE,BF,ML,MW,ZM,SN,TD,SO,ZW,GN,RW,BJ,BI,TN,SS,TG,SL,LY,CG,LR,CF,MR,ER,NA,GM,BW,GA,LS,GW,GQ,MU,SZ,DJ,KM,CV,ST,SC,US,MX,CA,CU,GT,HT,DO,HN,SV,NI,CR,PA,JM,TT,BS,BZ,BB,LC,GD,VC,AG,DM,KN,BR,CO,AR,PE,VE,CL,EC,BO,PY,UY,GY,SR,AU,PG,NZ,FJ,SB,VU,WS,KI,FM,TO,PW,MH,TV,NR'.split(',');
+const flag = id => String.fromCodePoint(...[...ISO[id - 1]].map(ch => 127397 + ch.charCodeAt(0)));
+
+const T = {
+ ru:{name:'Русский',title:'Планета · 195 стран',rank:'Рейтинг',country:'Страна',war:'Война',search:'Найти страну',loading:'Загрузка…',utc:'Мировое время (UTC)',yours:'Твоя страна',place:'место',pick:'Выбрать',pickhint:'Выбери свою страну. Сменить её потом нельзя.',confirm:'Выбрать {n}? Сменить страну потом нельзя.',pickfail:'Не удалось выбрать страну',guest:'Играть можно только через Telegram: <a href="{b}">открыть бота</a>. Здесь виден только рейтинг.',nodata:'В базе пока нет стран.',none:'Ничего не найдено',tap:'Поддержать',left:'Тапов на сегодня',done:'Лимит на сегодня исчерпан, возвращайся завтра',fund:'Военный фонд',fundnote:'Копится из тапов страны. Порог нападения зависит от числа игроков, скоро.',eco:'Экономика',army:'Армия',pts:'очков страны',wart:'Война скоро',warp:'Чтобы напасть, страна копит военный фонд из тапов. Чем больше игроков, тем выше порог. После нападения фонд сгорает, а совет союза может ввести санкции.',login:'Вход',countries:'Страны',all:'Весь мир',EU:'Европа',AS:'Азия',AF:'Африка',NA:'Сев. Америка',SA:'Юж. Америка',OC:'Океания'},
+ en:{name:'English',title:'Planet · 195 countries',rank:'Ranking',country:'Country',war:'War',search:'Search country',loading:'Loading…',utc:'World time (UTC)',yours:'Your country',place:'rank',pick:'Choose',pickhint:'Choose your country. You cannot change it later.',confirm:'Choose {n}? You cannot change it later.',pickfail:'Could not choose the country',guest:'You can play only via Telegram: <a href="{b}">open the bot</a>. Only the ranking is visible here.',nodata:'No countries in the database yet.',none:'Nothing found',tap:'Support',left:'Taps left today',done:'Daily limit reached, come back tomorrow',fund:'War fund',fundnote:'Built from your country’s taps. The attack threshold depends on the number of players, coming soon.',eco:'Economy',army:'Army',pts:'country points',wart:'War is coming soon',warp:'To attack, a country builds a war fund from taps. The more players, the higher the threshold. After an attack the fund is spent, and the alliance council can impose sanctions.',login:'Login',countries:'Countries',all:'World',EU:'Europe',AS:'Asia',AF:'Africa',NA:'N. America',SA:'S. America',OC:'Oceania'},
+ ja:{name:'日本語',title:'惑星 · 195か国',rank:'ランキング',country:'国',war:'戦争',search:'国を検索',loading:'読み込み中…',utc:'世界時間 (UTC)',yours:'あなたの国',place:'位',pick:'選ぶ',pickhint:'自分の国を選んでください。後から変更できません。',confirm:'{n}を選びますか？後から変更できません。',pickfail:'国を選べませんでした',guest:'プレイはTelegram経由のみです: <a href="{b}">ボットを開く</a>。ここではランキングのみ表示されます。',nodata:'データベースにまだ国がありません。',none:'見つかりません',tap:'応援',left:'今日の残りタップ',done:'今日の上限に達しました。また明日',fund:'軍資金',fundnote:'国のタップで貯まります。攻撃のしきい値はプレイヤー数で決まります（近日公開）。',eco:'経済',army:'軍事',pts:'国のポイント',wart:'戦争は近日公開',warp:'攻撃するには、タップで軍資金を貯めます。プレイヤーが多いほどしきい値は高くなります。攻撃後は資金が消え、同盟評議会が制裁を科すことがあります。',login:'ログイン',countries:'国',all:'世界',EU:'ヨーロッパ',AS:'アジア',AF:'アフリカ',NA:'北米',SA:'南米',OC:'オセアニア'},
+ zh:{name:'中文',title:'星球 · 195个国家',rank:'排行榜',country:'国家',war:'战争',search:'搜索国家',loading:'加载中…',utc:'世界时间 (UTC)',yours:'你的国家',place:'第',pick:'选择',pickhint:'请选择你的国家，之后无法更改。',confirm:'选择{n}？之后无法更改。',pickfail:'无法选择国家',guest:'只能通过Telegram游玩：<a href="{b}">打开机器人</a>。这里只显示排行榜。',nodata:'数据库中暂无国家。',none:'未找到',tap:'支持',left:'今日剩余点击',done:'今日次数已用完，明天再来',fund:'战争基金',fundnote:'由本国点击累积。进攻门槛取决于玩家人数，即将推出。',eco:'经济',army:'军事',pts:'国家积分',wart:'战争即将推出',warp:'要发动进攻，国家需通过点击积累战争基金。玩家越多，门槛越高。进攻后基金会被消耗，联盟理事会可以实施制裁。',login:'登录',countries:'国家',all:'全球',EU:'欧洲',AS:'亚洲',AF:'非洲',NA:'北美洲',SA:'南美洲',OC:'大洋洲'},
+ de:{name:'Deutsch',title:'Planet · 195 Länder',rank:'Rangliste',country:'Land',war:'Krieg',search:'Land suchen',loading:'Lädt…',utc:'Weltzeit (UTC)',yours:'Dein Land',place:'Platz',pick:'Wählen',pickhint:'Wähle dein Land. Du kannst es später nicht ändern.',confirm:'{n} wählen? Du kannst es später nicht ändern.',pickfail:'Land konnte nicht gewählt werden',guest:'Spielen geht nur über Telegram: <a href="{b}">Bot öffnen</a>. Hier ist nur die Rangliste sichtbar.',nodata:'Noch keine Länder in der Datenbank.',none:'Nichts gefunden',tap:'Unterstützen',left:'Heute übrige Taps',done:'Tageslimit erreicht, komm morgen wieder',fund:'Kriegskasse',fundnote:'Entsteht aus den Taps deines Landes. Die Angriffsschwelle hängt von der Spielerzahl ab, bald verfügbar.',eco:'Wirtschaft',army:'Armee',pts:'Länderpunkte',wart:'Krieg kommt bald',warp:'Für einen Angriff sammelt ein Land eine Kriegskasse aus Taps. Je mehr Spieler, desto höher die Schwelle. Nach dem Angriff ist die Kasse weg, und der Bündnisrat kann Sanktionen verhängen.',login:'Login',countries:'Länder',all:'Welt',EU:'Europa',AS:'Asien',AF:'Afrika',NA:'Nordamerika',SA:'Südamerika',OC:'Ozeanien'},
+ es:{name:'Español',title:'Planeta · 195 países',rank:'Ranking',country:'País',war:'Guerra',search:'Buscar país',loading:'Cargando…',utc:'Hora mundial (UTC)',yours:'Tu país',place:'puesto',pick:'Elegir',pickhint:'Elige tu país. No podrás cambiarlo después.',confirm:'¿Elegir {n}? No podrás cambiarlo después.',pickfail:'No se pudo elegir el país',guest:'Solo se puede jugar desde Telegram: <a href="{b}">abrir el bot</a>. Aquí solo se ve el ranking.',nodata:'Aún no hay países en la base de datos.',none:'No se encontró nada',tap:'Apoyar',left:'Toques restantes hoy',done:'Límite diario alcanzado, vuelve mañana',fund:'Fondo de guerra',fundnote:'Se acumula con los toques de tu país. El umbral de ataque depende del número de jugadores, próximamente.',eco:'Economía',army:'Ejército',pts:'puntos del país',wart:'La guerra llega pronto',warp:'Para atacar, un país acumula un fondo de guerra con toques. Cuantos más jugadores, mayor el umbral. Tras el ataque el fondo se gasta y el consejo de la alianza puede imponer sanciones.',login:'Acceso',countries:'Países',all:'Mundo',EU:'Europa',AS:'Asia',AF:'África',NA:'Norteamérica',SA:'Sudamérica',OC:'Oceanía'}
+};
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = id => document.getElementById(id);
+let L = 'ru', dn = null, countries = [], filter = 'all', view = 'rank';
+let player = null, status = 'loading', errText = '', jwt = null, remaining = 0, pending = 0, sending = false;
+
+const t = (k, v) => { let s = (T[L] && T[L][k]) || T.en[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
+const fmt = n => Number(n).toLocaleString(L);
+const score = c => c.power + c.fund + (player && c.id === player.country_id ? pending : 0);
+const cname = c => { try { return (dn && dn.of(ISO[c.id - 1])) || c.name; } catch (e) { return c.name; } };
+function setLang(l) {
+  L = T[l] ? l : 'en';
+  try { localStorage.setItem('lang', L); } catch (e) {}
+  try { dn = new Intl.DisplayNames([L], { type: 'region' }); } catch (e) { dn = null; }
+  document.documentElement.lang = L;
+}
+function detectLang() {
+  let s = null; try { s = localStorage.getItem('lang'); } catch (e) {}
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const code = String(s || (u && u.language_code) || navigator.language || 'en').slice(0, 2).toLowerCase();
+  return T[code] ? code : 'en';
+}
+
+async function api(path, opts = {}) {
+  const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (opts.auth && jwt) headers.Authorization = 'Bearer ' + jwt;
+  const r = await fetch(SB_URL + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!r.ok) throw new Error((data && (data.message || data.msg || data.error || data.error_description)) || ('HTTP ' + r.status));
+  return data;
+}
+async function loadCountries() {
+  try { countries = await api('/rest/v1/countries?select=*'); errText = ''; }
+  catch (e) { errText = t('countries') + ': ' + e.message; }
+}
+async function loadPlayer() {
+  const rows = await api('/rest/v1/players?select=*', { auth: true });
+  player = rows && rows[0] ? rows[0] : null;
+  if (player) {
+    const today = new Date().toISOString().slice(0, 10);
+    remaining = player.last_tap_day === today ? Math.max(0, DAILY - player.taps_today) : DAILY;
+  }
+}
+async function login() {
+  if (!tg || !tg.initData) { status = 'guest'; return; }
+  try {
+    const a = await api('/functions/v1/telegram-auth', { method: 'POST', body: { initData: tg.initData } });
+    if (!a || !a.token_hash) throw new Error('no token');
+    let s;
+    try { s = await api('/auth/v1/verify', { method: 'POST', body: { type: 'magiclink', token_hash: a.token_hash } }); }
+    catch (e) { s = await api('/auth/v1/verify', { method: 'POST', body: { type: 'email', token_hash: a.token_hash } }); }
+    jwt = s.access_token;
+    await loadPlayer();
+    status = 'ok';
+  } catch (e) { status = 'error'; errText = t('login') + ': ' + e.message; }
+}
+
+function cardHtml(c, rank, canPick, isMine, maxE, maxA) {
+  return `<div class="c ${isMine ? 'me' : ''}"><span class="dim rk">${rank}</span><div class="av">${flag(c.id)}</div><div class="mid"><div class="nm">${cname(c)}</div><div class="b"><i style="width:${Math.round(c.economy / maxE * 100)}%;background:var(--teal)"></i></div><div class="b"><i style="width:${Math.round(c.military / maxA * 100)}%;background:var(--red)"></i></div></div><b class="sc">${fmt(score(c))}</b>${canPick ? `<button class="pick" data-id="${c.id}">${t('pick')}</button>` : ''}</div>`;
+}
+function ranking() {
+  const ranked = [...countries].sort((a, b) => score(b) - score(a));
+  return { ranked, rank: new Map(ranked.map((c, i) => [c.id, i + 1])), maxE: Math.max(1, ...countries.map(c => c.economy)), maxA: Math.max(1, ...countries.map(c => c.military)) };
+}
+function renderChrome() {
+  $('title').textContent = t('title');
+  $('clockline').textContent = t('utc');
+  $('q').placeholder = t('search');
+  $('l1').textContent = t('eco'); $('l2').textContent = t('army');
+  $('tabs').innerHTML = ['all', 'EU', 'AS', 'AF', 'NA', 'SA', 'OC'].map(k => `<button data-k="${k}" class="${k === filter ? 'on' : ''}">${t(k)}</button>`).join('');
+  $('nav').innerHTML = [['rank', 'rank'], ['country', 'country'], ['war', 'war']].map(([v, k]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}">${t(k)}</button>`).join('');
+  $('pageRank').style.display = view === 'rank' ? 'block' : 'none';
+  $('pageCountry').style.display = view === 'country' ? 'block' : 'none';
+  $('pageWar').style.display = view === 'war' ? 'block' : 'none';
+  $('wart').textContent = t('wart'); $('warp').textContent = t('warp');
+}
+function renderNotice() {
+  const n = $('notice'); n.style.display = 'block';
+  const canPick = status === 'ok' && !player;
+  if (errText) n.textContent = errText;
+  else if (status === 'guest') n.innerHTML = t('guest', { b: BOT });
+  else if (status === 'loading') n.textContent = t('loading');
+  else if (countries.length === 0) n.textContent = t('nodata');
+  else if (canPick) n.textContent = t('pickhint');
+  else n.style.display = 'none';
+}
+function renderRank() {
+  const { ranked, rank, maxE, maxA } = ranking();
+  const q = $('q').value.trim().toLowerCase();
+  const canPick = status === 'ok' && !player;
+  const list = ranked.filter(c => (filter === 'all' || c.continent === filter) && (cname(c) + ' ' + c.name).toLowerCase().includes(q));
+  $('list').innerHTML = list.map(c => cardHtml(c, rank.get(c.id), canPick, player && c.id === player.country_id, maxE, maxA)).join('') || `<div class="dim" style="padding:12px">${t('none')}</div>`;
+  const mine = player && countries.find(c => c.id === player.country_id);
+  $('mine').style.display = mine ? 'block' : 'none';
+  if (mine) $('mine').innerHTML = cardHtml(mine, rank.get(mine.id), false, true, maxE, maxA);
+  $('me').textContent = mine ? `${t('yours')}: ${flag(mine.id)} ${cname(mine)} (${t('place')} ${rank.get(mine.id)})` : '';
+}
+function renderCountry() {
+  const mine = player && countries.find(c => c.id === player.country_id);
+  const ok = !!mine;
+  ['bigscore', 'ptslabel', 'tapbtn', 'leftbar'].forEach(i => { $(i).style.display = ok ? '' : 'none'; });
+  $('cname').textContent = ok ? `${flag(mine.id)} ${cname(mine)}` : t('pickhint');
+  if (!ok) return;
+  const left = Math.max(0, remaining - pending);
+  $('bigscore').textContent = fmt(score(mine));
+  $('ptslabel').textContent = t('pts');
+  $('tapbtn').textContent = t('tap'); $('tapbtn').disabled = left <= 0;
+  $('leftlabel').textContent = left > 0 ? t('left') : t('done');
+  $('leftnum').textContent = `${fmt(left)} / ${fmt(DAILY)}`;
+  $('leftbar').style.width = Math.round(left / DAILY * 100) + '%';
+  $('fundt').textContent = t('fund'); $('fundn').textContent = fmt(mine.fund + pending); $('fundnote').textContent = t('fundnote');
+  $('s1').textContent = t('eco'); $('v1').textContent = mine.economy;
+  $('s2').textContent = t('army'); $('v2').textContent = mine.military;
+}
+function renderAll() { renderChrome(); renderNotice(); renderRank(); renderCountry(); }
+
+async function flush() {
+  if (sending || pending === 0 || !player) return;
+  sending = true;
+  const n = Math.min(pending, 200);
+  try {
+    const allowed = await api('/rest/v1/rpc/tap', { method: 'POST', body: { p_count: n }, auth: true });
+    pending -= n; remaining = Math.max(0, remaining - allowed);
+  } catch (e) { if (/jwt|token/i.test(e.message)) await login(); }
+  sending = false;
+}
+
+$('lang').innerHTML = Object.keys(T).map(k => `<option value="${k}">${T[k].name}</option>`).join('');
+$('lang').onchange = e => { setLang(e.target.value); renderAll(); };
+$('tabs').onclick = e => { if (!e.target.dataset.k) return; filter = e.target.dataset.k; renderChrome(); renderRank(); };
+$('nav').onclick = e => { if (!e.target.dataset.v) return; view = e.target.dataset.v; renderChrome(); renderCountry(); scrollTo(0, 0); };
+$('list').onclick = async e => {
+  if (!e.target.dataset.id) return;
+  const id = +e.target.dataset.id, c = countries.find(x => x.id === id);
+  if (!confirm(t('confirm', { n: flag(id) + ' ' + cname(c) }))) return;
+  try { await api('/rest/v1/rpc/join_country', { method: 'POST', body: { p_country: id }, auth: true }); }
+  catch (err) { alert(t('pickfail') + ': ' + err.message); return; }
+  await loadPlayer(); await loadCountries(); view = 'country'; renderAll(); scrollTo(0, 0);
+};
+$('tapbtn').onclick = () => {
+  if (!player || remaining - pending <= 0) return;
+  pending++; renderCountry();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+};
+$('q').oninput = renderRank;
+const tick = () => { const d = new Date().toISOString().slice(11, 19); $('clockline').textContent = t('utc') + ': ' + d; };
+setLang(detectLang()); $('lang').value = L;
+
+(async () => {
+  renderAll();
+  await loadCountries(); renderAll();
+  await login(); await loadCountries(); renderAll();
+  setInterval(async () => { await flush(); await loadCountries(); renderNotice(); renderRank(); renderCountry(); }, 3000);
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Планета</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1a2b;--panel:#17263c;--line:#2a3d58;--text:#e9eef5;--dim:#8fa3bd;--gold:#f2b84b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px}
+.sub{color:var(--dim);font-size:14px}
+input{width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px}
+#notice{display:none;margin:12px 16px;padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;word-break:break-word}
+#notice a{color:var(--gold)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+.tabs button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--dim);font-size:14px}
+.tabs button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row .n{width:32px;color:var(--dim);font-size:14px}
+.row .name{flex:1}
+.row .st{color:var(--dim);font-size:13px}
+.row b{color:var(--gold)}
+.row button{padding:8px 12px;border-radius:8px;border:0;background:var(--gold);color:#1a1405;font-weight:600}
+.row.mine{background:var(--panel)}
+#tap{display:none;padding:20px 16px;text-align:center;border-bottom:1px solid var(--line)}
+#tapbtn{width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffd98a,var(--gold));color:#1a1405;font-size:20px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#tapbtn:active{transform:scale(.96)}
+#tapbtn:disabled{opacity:.4}
+#score{font-size:30px;font-weight:700;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Планета: 195 стран</h1>
+  <div class="sub" id="me">Загрузка…</div>
+  <input id="q" type="search" placeholder="Найти страну">
+</header>
+<div id="notice"></div>
+<section id="tap">
+  <div id="score">0</div>
+  <button id="tapbtn">Поддержать</button>
+  <div class="sub" id="left"></div>
+</section>
+<nav class="tabs" id="tabs"></nav>
+<main id="list"></main>
+<script>
+const SB_URL = 'https://yivhclypqltmymgksfvo.supabase.co';
+const SB_KEY = 'sb_publishable_jEDqnt3B6jZ4aOMRtQSZQw_RpYtxVg1';
+const BOT = 'https://t.me/bronza_gameioBot';
+const DAILY = 1500;
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const CONT = {all:'Весь мир', EU:'Европа', AS:'Азия', AF:'Африка', NA:'Сев. Америка', SA:'Юж. Америка', OC:'Океания'};
+let countries = [], filter = 'all', player = null, status = 'loading', errText = '', jwt = null;
+let remaining = 0, pending = 0, sending = false;
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('ru');
+const score = c => c.power + c.fund + (player && c.id === player.country_id ? pending : 0);
+
+async function api(path, opts = {}) {
+  const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (opts.auth && jwt) headers.Authorization = 'Bearer ' + jwt;
+  const r = await fetch(SB_URL + path, {
+    method: opts.method || 'GET', headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!r.ok) throw new Error((data && (data.message || data.msg || data.error || data.error_description)) || ('HTTP ' + r.status));
+  return data;
+}
+
+async function loadCountries() {
+  try { countries = await api('/rest/v1/countries?select=*'); }
+  catch (e) { errText = 'Страны: ' + e.message; }
+}
+async function loadPlayer() {
+  const rows = await api('/rest/v1/players?select=*', { auth: true });
+  player = rows && rows[0] ? rows[0] : null;
+  if (player) {
+    const today = new Date().toISOString().slice(0, 10);
+    remaining = player.last_tap_day === today ? Math.max(0, DAILY - player.taps_today) : DAILY;
+  }
+}
+async function login() {
+  if (!tg || !tg.initData) { status = 'guest'; return; }
+  try {
+    const a = await api('/functions/v1/telegram-auth', { method: 'POST', body: { initData: tg.initData } });
+    if (!a || !a.token_hash) throw new Error('нет токена входа');
+    let s;
+    try { s = await api('/auth/v1/verify', { method: 'POST', body: { type: 'magiclink', token_hash: a.token_hash } }); }
+    catch (e) { s = await api('/auth/v1/verify', { method: 'POST', body: { type: 'email', token_hash: a.token_hash } }); }
+    jwt = s.access_token;
+    await loadPlayer();
+    status = 'ok';
+  } catch (e) { status = 'error'; errText = 'Вход: ' + e.message; }
+}
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const ranked = [...countries].sort((a, b) => score(b) - score(a));
+  const rank = new Map(ranked.map((c, i) => [c.id, i + 1]));
+  const canPick = status === 'ok' && !player;
+  const list = ranked.filter(c => (filter === 'all' || c.continent === filter) && c.name.toLowerCase().includes(q));
+  $('list').innerHTML = list.map(c => `
+    <div class="row ${player && c.id === player.country_id ? 'mine' : ''}">
+      <span class="n">${rank.get(c.id)}</span>
+      <div class="name">${c.name}<div class="st">Экономика ${c.economy} · Армия ${c.military}</div></div>
+      <b>${fmt(score(c))}</b>
+      ${canPick ? `<button data-id="${c.id}">Выбрать</button>` : ''}
+    </div>`).join('') || '<div class="row">Ничего не найдено</div>';
+
+  const mine = player && countries.find(c => c.id === player.country_id);
+  const notice = $('notice');
+  notice.style.display = 'block';
+  if (errText) notice.textContent = errText;
+  else if (status === 'guest') notice.innerHTML = `Играть можно только через Telegram: <a href="${BOT}">открыть бота</a>. Здесь виден только рейтинг.`;
+  else if (status === 'loading') notice.textContent = 'Загрузка…';
+  else if (countries.length === 0) notice.textContent = 'В базе пока нет стран.';
+  else if (canPick) notice.textContent = 'Выбери свою страну. Сменить её потом нельзя.';
+  else notice.style.display = 'none';
+
+  $('me').textContent = mine ? `Твоя страна: ${mine.name} (место ${rank.get(mine.id)})` : 'Рейтинг стран';
+  $('tap').style.display = mine ? 'block' : 'none';
+  if (mine) {
+    $('score').textContent = fmt(score(mine));
+    const left = Math.max(0, remaining - pending);
+    $('left').textContent = left > 0 ? `Тапов на сегодня: ${fmt(left)}` : 'Лимит на сегодня исчерпан, возвращайся завтра';
+    $('tapbtn').disabled = left <= 0;
+  }
+}
+
+async function flush() {
+  if (sending || pending === 0 || !player) return;
+  sending = true;
+  const n = Math.min(pending, 200);
+  try {
+    const allowed = await api('/rest/v1/rpc/tap', { method: 'POST', body: { p_count: n }, auth: true });
+    pending -= n;
+    remaining = Math.max(0, remaining - allowed);
+  } catch (e) {
+    if (/jwt|token/i.test(e.message)) await login();
+  }
+  sending = false;
+}
+
+$('tabs').innerHTML = Object.entries(CONT).map(([k, v]) => `<button data-k="${k}" class="${k === 'all' ? 'on' : ''}">${v}</button>`).join('');
+$('tabs').onclick = e => {
+  if (!e.target.dataset.k) return;
+  filter = e.target.dataset.k;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === e.target));
+  render();
+};
+$('list').onclick = async e => {
+  if (!e.target.dataset.id) return;
+  const id = +e.target.dataset.id;
+  const c = countries.find(x => x.id === id);
+  if (!confirm(`Выбрать ${c.name}? Сменить страну потом нельзя.`)) return;
+  try { await api('/rest/v1/rpc/join_country', { method: 'POST', body: { p_country: id }, auth: true }); }
+  catch (err) { alert('Не удалось выбрать страну: ' + err.message); return; }
+  await loadPlayer(); await loadCountries(); render();
+  scrollTo(0, 0);
+};
+$('tapbtn').onclick = () => {
+  if (!player || remaining - pending <= 0) return;
+  pending++;
+  render();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+};
+$('q').oninput = render;
+
+(async () => {
+  await loadCountries();
+  render();
+  await login();
+  await loadCountries();
+  render();
+  setInterval(async () => { await flush(); await loadCountries(); render(); }, 3000);
+})();
+</script>
+</body>
+</html>

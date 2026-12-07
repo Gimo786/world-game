@@ -68,7 +68,7 @@ nav button.on{color:var(--amber);font-weight:600}
   <h2 class="h" id="cname" style="margin:8px 0 0;font-size:26px"></h2>
   <div id="bigscore"></div>
   <div class="dim" id="ptslabel" style="text-align:center"></div>
-  <button id="tapbtn"></button>
+  <div style="position:relative"><button id="tapbtn"></button><button id="chatBtn" class="pick" aria-label="Chat" style="position:absolute;right:2px;top:6px;border-radius:50%;width:54px;height:54px;padding:0;font-size:26px">💬</button></div>
   <div class="dim" style="display:flex;justify-content:space-between"><span id="leftlabel"></span><span id="leftnum"></span></div>
   <div class="b" style="height:6px"><i id="leftbar" style="height:6px;background:var(--amber)"></i></div>
   <div class="card"><b class="h" id="fundt"></b><div class="h" id="fundn" style="font-size:24px;color:var(--red);margin:6px 0"></div><div class="dim" id="fundnote"></div><div class="b" style="height:8px;margin-top:12px"><i id="goalbar" style="height:8px;background:var(--red);width:0"></i></div><div class="dim" id="goaltxt" style="margin-top:6px"></div><button class="pick" id="bonusBtn" style="display:none;margin-top:12px;width:100%"></button></div>
@@ -208,7 +208,7 @@ function renderRank() {
 function renderCountry() {
   const mine = player && countries.find(c => c.id === player.country_id);
   const ok = !!mine;
-  ['bigscore', 'ptslabel', 'tapbtn', 'leftbar'].forEach(i => { $(i).style.display = ok ? '' : 'none'; });
+  ['bigscore', 'ptslabel', 'tapbtn', 'leftbar', 'chatBtn'].forEach(i => { $(i).style.display = ok ? '' : 'none'; });
   $('cname').textContent = ok ? `${flag(mine.id)} ${cname(mine)}` : t('pickhint');
   if (!ok) return;
   const left = Math.max(0, remaining - pending);
@@ -275,6 +275,10 @@ $('bonusBtn').onclick = async () => {
     await loadPlayer(); await loadFund(); renderCountry();
     if (b > 0 && tg && tg.showAlert) tg.showAlert('+' + b);
   } catch (e) {}
+};
+$('chatBtn').onclick = () => {
+  const u = 'https://t.me/+DBvkT_Dg57AzNjcy';
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
 };
 $('q').oninput = renderRank;
 const tick = () => { const d = new Date().toISOString().slice(11, 19); $('clockline').textContent = t('utc') + ': ' + d; };

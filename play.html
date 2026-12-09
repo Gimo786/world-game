@@ -47,6 +47,15 @@ input{width:calc(100% - 32px);margin:8px 16px;padding:12px;border-radius:12px;bo
 .plus{position:absolute;color:#FFE08A;font:700 22px "Space Grotesk",sans-serif;pointer-events:none;animation:rise .8s ease-out forwards;transform:translate(-50%,-50%);text-shadow:0 2px 6px rgba(0,0,0,.4)}
 @keyframes rise{to{transform:translate(-50%,-170%);opacity:0}}
 .c.locked{opacity:.4}
+#bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none;--h:40}
+#bgfx i{position:absolute;border-radius:50%;filter:blur(55px);opacity:.28;animation:drift 18s ease-in-out infinite alternate;will-change:transform}
+#bgfx i:nth-child(1){width:320px;height:320px;background:hsl(var(--h) 85% 55%);left:-90px;top:18%}
+#bgfx i:nth-child(2){width:300px;height:300px;background:hsl(calc(var(--h) + 150) 80% 55%);right:-100px;top:48%;animation-duration:24s}
+#bgfx i:nth-child(3){width:260px;height:260px;background:hsl(calc(var(--h) + 60) 85% 60%);left:28%;bottom:-90px;animation-duration:21s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-80px) scale(1.25)}}
+#bgfx .p{position:absolute;bottom:-12px;border-radius:50%;background:rgba(255,224,138,.7);animation:up linear infinite}
+@keyframes up{0%{transform:translateY(0);opacity:0}10%{opacity:.8}100%{transform:translateY(-105vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){#bgfx i,#bgfx .p,#tapbtn,#tapbtn::before{animation:none}}
 .ticker{display:none;margin:8px 0 0;overflow:hidden;white-space:nowrap;border:1px solid var(--line);border-radius:12px;background:var(--panel);align-items:center}
 .ticker .tag{background:var(--red);color:#fff;font-weight:700;font-size:12px;padding:9px 10px;flex:none}
 .ticker .run{overflow:hidden;flex:1}
@@ -63,6 +72,7 @@ nav button.on{color:var(--amber);font-weight:600}
 </style>
 </head>
 <body>
+<div id="bgfx"><i></i><i></i><i></i></div>
 <header>
   <div class="top"><div class="dim" id="clockline"></div><select id="lang" aria-label="Language"></select></div>
   <h1 id="title"></h1>
@@ -223,6 +233,7 @@ function renderChrome() {
   $('pageRank').style.display = view === 'rank' ? 'block' : 'none';
   $('pageCountry').style.display = view === 'country' ? 'block' : 'none';
   $('pageWar').style.display = view === 'war' ? 'block' : 'none';
+  $('bgfx').style.display = view === 'country' ? 'block' : 'none';
   $('wart').textContent = t('wart'); $('warp').textContent = t('warp');
 }
 function renderNotice() {
@@ -257,6 +268,7 @@ function renderCountry() {
   const left = Math.max(0, remaining - pending);
   $('bigscore').textContent = fmt(score(mine));
   $('ptslabel').textContent = t('players');
+  $('bgfx').style.setProperty('--h', (mine.id * 47) % 360);
   const sym = SYM[ISO[mine.id - 1]] || '¤';
   $('tapbtn').textContent = sym; $('tapbtn').style.fontSize = sym.length > 2 ? '30px' : sym.length > 1 ? '44px' : '56px';
   $('tapbtn').setAttribute('aria-label', t('tap')); $('tapbtn').disabled = left <= 0;
@@ -341,6 +353,15 @@ $('ticker').onclick = e => {
 };
 $('q').oninput = renderRank;
 const tick = () => { const d = new Date().toISOString().slice(11, 19); $('clockline').textContent = t('utc') + ': ' + d; };
+(function () {
+  const bg = $('bgfx');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('b'), sz = 3 + Math.random() * 5;
+    p.className = 'p';
+    p.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${10 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s`;
+    bg.appendChild(p);
+  }
+})();
 setLang(detectLang()); $('lang').value = L;
 
 (async () => {

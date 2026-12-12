@@ -47,6 +47,13 @@ input{width:calc(100% - 32px);margin:8px 16px;padding:12px;border-radius:12px;bo
 .plus{position:absolute;color:#FFE08A;font:700 22px "Space Grotesk",sans-serif;pointer-events:none;animation:rise .8s ease-out forwards;transform:translate(-50%,-50%);text-shadow:0 2px 6px rgba(0,0,0,.4)}
 @keyframes rise{to{transform:translate(-50%,-170%);opacity:0}}
 .c.locked{opacity:.4}
+#pageOlymp{display:none;padding:8px 16px}
+.olymp{border:2px double #D9B45A;background:linear-gradient(180deg,#14213D,#0F1A30);text-align:center}
+.olymp .oh{font:700 22px Georgia,serif;color:#F2E3B0;letter-spacing:.5px}
+#ocount{font:700 28px "Space Grotesk",sans-serif;color:#F5B942;margin-top:6px}
+.orow{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.orow.g1{border-color:#D9B45A}.orow.g2{border-color:#C0C7D1}.orow.g3{border-color:#B87333}
+.orow .medal{width:32px;text-align:center;font-size:22px}
 #bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none;--h:40}
 #bgfx i{position:absolute;border-radius:50%;filter:blur(55px);opacity:.28;animation:drift 18s ease-in-out infinite alternate;will-change:transform}
 #bgfx i:nth-child(1){width:320px;height:320px;background:hsl(var(--h) 85% 55%);left:-90px;top:18%}
@@ -99,6 +106,14 @@ nav button.on{color:var(--amber);font-weight:600}
   <div class="card"><b class="h" id="invt"></b><div class="dim" id="invnote" style="margin:6px 0 10px"></div><button class="pick" id="inviteBtn" style="width:100%"></button></div>
   <div class="row2"><div class="card"><div class="dim" id="s1"></div><b class="h" id="v1" style="font-size:22px;color:var(--teal)"></b></div><div class="card"><div class="dim" id="s2"></div><b class="h" id="v2" style="font-size:22px;color:var(--red)"></b></div></div>
 </section>
+<section id="pageOlymp">
+  <div class="card olymp">
+    <div class="oh">🏛️ <span id="otitle"></span> 🌿</div>
+    <div class="dim" id="onote" style="margin:6px 0"></div>
+    <div id="ocount"></div>
+  </div>
+  <div id="oboard"></div>
+</section>
 <section id="pageWar">
   <div class="card"><b class="h" id="wart"></b><p class="dim" id="warp" style="font-size:15px;line-height:1.6"></p></div>
 </section>
@@ -113,8 +128,8 @@ const SYM = Object.fromEntries('RU₽|DE€|FR€|GB£|IT€|ES€|UA₴|PLzł|R
 const flag = id => String.fromCodePoint(...[...ISO[id - 1]].map(ch => 127397 + ch.charCodeAt(0)));
 
 const T = {
- ru:{name:'Русский',breaking:'СРОЧНО',invite:'Пригласи друзей',inviteNote:'За каждого друга из твоей страны фонд +500. Приглашено',inviteBtn:'Отправить ссылку',inviteText:'Играем за свою страну в World Game: выбери страну и тапай вместе!',community:'Игроков в игре',m1:'100 игроков: запускаем чат стран',m2:'1 000 игроков: ежедневные задания',m3:'3 000 игроков: олимпиада стран',m4:'30 000 игроков: открываем войны',m5:'1 000 000 игроков: большой сезон',goal:'До нападения',bonus:'Забрать ежедневный бонус',verifyMsg:'Чтобы выбрать страну, подтверди номер телефона в боте. Это нужно один раз.',verifyBtn:'Подтвердить номер',players:'игроков в стране',title:'Планета · 195 стран',rank:'Рейтинг',country:'Страна',war:'Война',search:'Найти страну',loading:'Загрузка…',utc:'Мировое время (UTC)',yours:'Твоя страна',place:'место',pick:'Выбрать',pickhint:'Выбери свою страну. Сменить её потом нельзя.',confirm:'Выбрать {n}? Сменить страну потом нельзя.',pickfail:'Не удалось выбрать страну',guest:'Играть можно только через Telegram: <a href="{b}">открыть бота</a>. Здесь виден только рейтинг.',nodata:'В базе пока нет стран.',none:'Ничего не найдено',tap:'Поддержать',left:'Тапов на сегодня',done:'Лимит на сегодня исчерпан, возвращайся завтра',fund:'Военный фонд',fundnote:'Копится из тапов страны. Порог нападения зависит от числа игроков, скоро.',eco:'Экономика',army:'Армия',pts:'очков страны',wart:'Война скоро',warp:'Чтобы напасть, страна копит военный фонд из тапов. Чем больше игроков, тем выше порог. После нападения фонд сгорает, а совет союза может ввести санкции.',login:'Вход',countries:'Страны',all:'Весь мир',EU:'Европа',AS:'Азия',AF:'Африка',NA:'Сев. Америка',SA:'Юж. Америка',OC:'Океания'},
- en:{name:'English',breaking:'BREAKING',invite:'Invite friends',inviteNote:'Each friend joining your country adds +500 to the fund. Invited',inviteBtn:'Send link',inviteText:'Join me in World Game: pick your country and tap together!',community:'Players in game',m1:'100 players: country chat opens',m2:'1,000 players: daily quests',m3:'3,000 players: country Olympics',m4:'30,000 players: wars open',m5:'1,000,000 players: big season',goal:'Until attack',bonus:'Claim daily bonus',verifyMsg:'To choose a country, confirm your phone number in the bot. It takes one minute.',verifyBtn:'Confirm number',players:'players in country',title:'Planet · 195 countries',rank:'Ranking',country:'Country',war:'War',search:'Search country',loading:'Loading…',utc:'World time (UTC)',yours:'Your country',place:'rank',pick:'Choose',pickhint:'Choose your country. You cannot change it later.',confirm:'Choose {n}? You cannot change it later.',pickfail:'Could not choose the country',guest:'You can play only via Telegram: <a href="{b}">open the bot</a>. Only the ranking is visible here.',nodata:'No countries in the database yet.',none:'Nothing found',tap:'Support',left:'Taps left today',done:'Daily limit reached, come back tomorrow',fund:'War fund',fundnote:'Built from your country’s taps. The attack threshold depends on the number of players, coming soon.',eco:'Economy',army:'Army',pts:'country points',wart:'War is coming soon',warp:'To attack, a country builds a war fund from taps. The more players, the higher the threshold. After an attack the fund is spent, and the alliance council can impose sanctions.',login:'Login',countries:'Countries',all:'World',EU:'Europe',AS:'Asia',AF:'Africa',NA:'N. America',SA:'S. America',OC:'Oceania'},
+ ru:{name:'Русский',olymp:'Олимпиада',olympT:'Олимпийские игры',olympNote:'Недельный зачёт: среднее число тапов на игрока. До конца недели:',players2:'Игроков',olympEmpty:'Пока нет стран, где {n}+ активных игроков',dhm:'д|ч|м',breaking:'СРОЧНО',invite:'Пригласи друзей',inviteNote:'За каждого друга из твоей страны фонд +500. Приглашено',inviteBtn:'Отправить ссылку',inviteText:'Играем за свою страну в World Game: выбери страну и тапай вместе!',community:'Игроков в игре',m1:'100 игроков: запускаем чат стран',m2:'1 000 игроков: ежедневные задания',m3:'3 000 игроков: олимпиада стран',m4:'30 000 игроков: открываем войны',m5:'1 000 000 игроков: большой сезон',goal:'До нападения',bonus:'Забрать ежедневный бонус',verifyMsg:'Чтобы выбрать страну, подтверди номер телефона в боте. Это нужно один раз.',verifyBtn:'Подтвердить номер',players:'игроков в стране',title:'Планета · 195 стран',rank:'Рейтинг',country:'Страна',war:'Война',search:'Найти страну',loading:'Загрузка…',utc:'Мировое время (UTC)',yours:'Твоя страна',place:'место',pick:'Выбрать',pickhint:'Выбери свою страну. Сменить её потом нельзя.',confirm:'Выбрать {n}? Сменить страну потом нельзя.',pickfail:'Не удалось выбрать страну',guest:'Играть можно только через Telegram: <a href="{b}">открыть бота</a>. Здесь виден только рейтинг.',nodata:'В базе пока нет стран.',none:'Ничего не найдено',tap:'Поддержать',left:'Тапов на сегодня',done:'Лимит на сегодня исчерпан, возвращайся завтра',fund:'Военный фонд',fundnote:'Копится из тапов страны. Порог нападения зависит от числа игроков, скоро.',eco:'Экономика',army:'Армия',pts:'очков страны',wart:'Война скоро',warp:'Чтобы напасть, страна копит военный фонд из тапов. Чем больше игроков, тем выше порог. После нападения фонд сгорает, а совет союза может ввести санкции.',login:'Вход',countries:'Страны',all:'Весь мир',EU:'Европа',AS:'Азия',AF:'Африка',NA:'Сев. Америка',SA:'Юж. Америка',OC:'Океания'},
+ en:{name:'English',olymp:'Olympics',olympT:'Olympic Games',olympNote:'Weekly ranking: average taps per player. Ends in:',players2:'Players',olympEmpty:'No country has {n}+ active players yet',dhm:'d|h|m',breaking:'BREAKING',invite:'Invite friends',inviteNote:'Each friend joining your country adds +500 to the fund. Invited',inviteBtn:'Send link',inviteText:'Join me in World Game: pick your country and tap together!',community:'Players in game',m1:'100 players: country chat opens',m2:'1,000 players: daily quests',m3:'3,000 players: country Olympics',m4:'30,000 players: wars open',m5:'1,000,000 players: big season',goal:'Until attack',bonus:'Claim daily bonus',verifyMsg:'To choose a country, confirm your phone number in the bot. It takes one minute.',verifyBtn:'Confirm number',players:'players in country',title:'Planet · 195 countries',rank:'Ranking',country:'Country',war:'War',search:'Search country',loading:'Loading…',utc:'World time (UTC)',yours:'Your country',place:'rank',pick:'Choose',pickhint:'Choose your country. You cannot change it later.',confirm:'Choose {n}? You cannot change it later.',pickfail:'Could not choose the country',guest:'You can play only via Telegram: <a href="{b}">open the bot</a>. Only the ranking is visible here.',nodata:'No countries in the database yet.',none:'Nothing found',tap:'Support',left:'Taps left today',done:'Daily limit reached, come back tomorrow',fund:'War fund',fundnote:'Built from your country’s taps. The attack threshold depends on the number of players, coming soon.',eco:'Economy',army:'Army',pts:'country points',wart:'War is coming soon',warp:'To attack, a country builds a war fund from taps. The more players, the higher the threshold. After an attack the fund is spent, and the alliance council can impose sanctions.',login:'Login',countries:'Countries',all:'World',EU:'Europe',AS:'Asia',AF:'Africa',NA:'N. America',SA:'S. America',OC:'Oceania'},
  ja:{name:'日本語',players:'国のプレイヤー数',title:'惑星 · 195か国',rank:'ランキング',country:'国',war:'戦争',search:'国を検索',loading:'読み込み中…',utc:'世界時間 (UTC)',yours:'あなたの国',place:'位',pick:'選ぶ',pickhint:'自分の国を選んでください。後から変更できません。',confirm:'{n}を選びますか？後から変更できません。',pickfail:'国を選べませんでした',guest:'プレイはTelegram経由のみです: <a href="{b}">ボットを開く</a>。ここではランキングのみ表示されます。',nodata:'データベースにまだ国がありません。',none:'見つかりません',tap:'応援',left:'今日の残りタップ',done:'今日の上限に達しました。また明日',fund:'軍資金',fundnote:'国のタップで貯まります。攻撃のしきい値はプレイヤー数で決まります（近日公開）。',eco:'経済',army:'軍事',pts:'国のポイント',wart:'戦争は近日公開',warp:'攻撃するには、タップで軍資金を貯めます。プレイヤーが多いほどしきい値は高くなります。攻撃後は資金が消え、同盟評議会が制裁を科すことがあります。',login:'ログイン',countries:'国',all:'世界',EU:'ヨーロッパ',AS:'アジア',AF:'アフリカ',NA:'北米',SA:'南米',OC:'オセアニア'},
  zh:{name:'中文',players:'本国玩家数',title:'星球 · 195个国家',rank:'排行榜',country:'国家',war:'战争',search:'搜索国家',loading:'加载中…',utc:'世界时间 (UTC)',yours:'你的国家',place:'第',pick:'选择',pickhint:'请选择你的国家，之后无法更改。',confirm:'选择{n}？之后无法更改。',pickfail:'无法选择国家',guest:'只能通过Telegram游玩：<a href="{b}">打开机器人</a>。这里只显示排行榜。',nodata:'数据库中暂无国家。',none:'未找到',tap:'支持',left:'今日剩余点击',done:'今日次数已用完，明天再来',fund:'战争基金',fundnote:'由本国点击累积。进攻门槛取决于玩家人数，即将推出。',eco:'经济',army:'军事',pts:'国家积分',wart:'战争即将推出',warp:'要发动进攻，国家需通过点击积累战争基金。玩家越多，门槛越高。进攻后基金会被消耗，联盟理事会可以实施制裁。',login:'登录',countries:'国家',all:'全球',EU:'欧洲',AS:'亚洲',AF:'非洲',NA:'北美洲',SA:'南美洲',OC:'大洋洲'},
  de:{name:'Deutsch',players:'Spieler im Land',title:'Planet · 195 Länder',rank:'Rangliste',country:'Land',war:'Krieg',search:'Land suchen',loading:'Lädt…',utc:'Weltzeit (UTC)',yours:'Dein Land',place:'Platz',pick:'Wählen',pickhint:'Wähle dein Land. Du kannst es später nicht ändern.',confirm:'{n} wählen? Du kannst es später nicht ändern.',pickfail:'Land konnte nicht gewählt werden',guest:'Spielen geht nur über Telegram: <a href="{b}">Bot öffnen</a>. Hier ist nur die Rangliste sichtbar.',nodata:'Noch keine Länder in der Datenbank.',none:'Nichts gefunden',tap:'Unterstützen',left:'Heute übrige Taps',done:'Tageslimit erreicht, komm morgen wieder',fund:'Kriegskasse',fundnote:'Entsteht aus den Taps deines Landes. Die Angriffsschwelle hängt von der Spielerzahl ab, bald verfügbar.',eco:'Wirtschaft',army:'Armee',pts:'Länderpunkte',wart:'Krieg kommt bald',warp:'Für einen Angriff sammelt ein Land eine Kriegskasse aus Taps. Je mehr Spieler, desto höher die Schwelle. Nach dem Angriff ist die Kasse weg, und der Bündnisrat kann Sanktionen verhängen.',login:'Login',countries:'Länder',all:'Welt',EU:'Europa',AS:'Asien',AF:'Afrika',NA:'Nordamerika',SA:'Südamerika',OC:'Ozeanien'},
@@ -177,6 +192,21 @@ function popPlus(e) {
   el.style.top = (e && e.clientY ? e.clientY - r.top : r.height / 2) + 'px';
   w.appendChild(el); setTimeout(() => el.remove(), 800);
 }
+const OLYMP_MIN = 3;
+let olymp = [];
+function renderOlymp() {
+  $('otitle').textContent = t('olympT'); $('onote').textContent = t('olympNote');
+  const medals = ['🥇', '🥈', '🥉'];
+  const rows = olymp.filter(r => r.players >= OLYMP_MIN);
+  $('oboard').innerHTML = rows.map((r, i) => {
+    const c = countries.find(x => x.id === r.country_id); if (!c) return '';
+    return `<div class="orow ${i < 3 ? 'g' + (i + 1) : ''}"><span class="medal">${medals[i] || (i + 1)}</span><div class="av">${flag(c.id)}</div><div class="mid"><div class="nm">${cname(c)}</div><div class="dim">${t('players2')}: ${r.players}</div></div><b class="sc">${fmt(r.score)}</b></div>`;
+  }).join('') || `<div class="dim" style="padding:12px">${t('olympEmpty', { n: OLYMP_MIN })}</div>`;
+}
+async function loadOlymp() {
+  try { olymp = await api('/rest/v1/rpc/olympic_board', { method: 'POST', body: {} }); } catch (e) {}
+  renderOlymp();
+}
 async function loadNews() {
   try { news = await api('/rest/v1/news?select=title,url,source,country_id&order=created_at.desc&limit=80'); } catch (e) {}
 }
@@ -229,10 +259,11 @@ function renderChrome() {
   $('q').placeholder = t('search');
   $('l1').textContent = t('eco'); $('l2').textContent = t('army');
   $('tabs').innerHTML = ['all', 'EU', 'AS', 'AF', 'NA', 'SA', 'OC'].map(k => `<button data-k="${k}" class="${k === filter ? 'on' : ''}">${t(k)}</button>`).join('');
-  $('nav').innerHTML = [['rank', 'rank'], ['country', 'country'], ['war', 'war']].map(([v, k]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}">${t(k)}</button>`).join('');
+  $('nav').innerHTML = [['rank', 'rank'], ['country', 'country'], ['olymp', 'olymp'], ['war', 'war']].map(([v, k]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}">${t(k)}</button>`).join('');
   $('pageRank').style.display = view === 'rank' ? 'block' : 'none';
   $('pageCountry').style.display = view === 'country' ? 'block' : 'none';
   $('pageWar').style.display = view === 'war' ? 'block' : 'none';
+  $('pageOlymp').style.display = view === 'olymp' ? 'block' : 'none';
   $('bgfx').style.display = view === 'country' ? 'block' : 'none';
   $('wart').textContent = t('wart'); $('warp').textContent = t('warp');
 }
@@ -309,7 +340,7 @@ async function flush() {
 $('lang').innerHTML = Object.keys(T).map(k => `<option value="${k}">${T[k].name}</option>`).join('');
 $('lang').onchange = e => { setLang(e.target.value); renderAll(); };
 $('tabs').onclick = e => { if (!e.target.dataset.k) return; filter = e.target.dataset.k; renderChrome(); renderRank(); };
-$('nav').onclick = e => { if (!e.target.dataset.v) return; view = e.target.dataset.v; renderChrome(); renderCountry(); scrollTo(0, 0); };
+$('nav').onclick = e => { if (!e.target.dataset.v) return; view = e.target.dataset.v; renderChrome(); renderCountry(); if (view === 'olymp') loadOlymp(); scrollTo(0, 0); };
 $('list').onclick = async e => {
   if (!e.target.dataset.id) return;
   const id = +e.target.dataset.id, c = countries.find(x => x.id === id);
@@ -352,7 +383,13 @@ $('ticker').onclick = e => {
   if (tg && tg.openLink) tg.openLink(a.href); else window.open(a.href, '_blank');
 };
 $('q').oninput = renderRank;
-const tick = () => { const d = new Date().toISOString().slice(11, 19); $('clockline').textContent = t('utc') + ': ' + d; };
+const tick = () => {
+  const d = new Date().toISOString().slice(11, 19); $('clockline').textContent = t('utc') + ': ' + d;
+  const now = new Date(), dow = (now.getUTCDay() + 6) % 7;
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - dow + 7);
+  const sec = Math.max(0, Math.floor((end - now.getTime()) / 1000)), u = t('dhm').split('|');
+  $('ocount').textContent = `${Math.floor(sec / 86400)}${u[0]} ${Math.floor(sec % 86400 / 3600)}${u[1]} ${Math.floor(sec % 3600 / 60)}${u[2]}`;
+};
 (function () {
   const bg = $('bgfx');
   for (let i = 0; i < 14; i++) {
@@ -368,7 +405,7 @@ setLang(detectLang()); $('lang').value = L;
   renderAll();
   await loadCountries(); renderAll();
   await login(); await loadCountries(); renderAll(); await loadNews(); renderTicker();
-  setInterval(async () => { await flush(); await loadFund(); await loadInvites(); if (status === 'ok' && !player && !allowed) await loadAllowed(); await loadCountries(); renderNotice(); renderRank(); renderCountry(); renderBanner(); if (++tickN % 20 === 1) await loadNews(); renderTicker(); }, 3000);
+  setInterval(async () => { await flush(); await loadFund(); await loadInvites(); if (status === 'ok' && !player && !allowed) await loadAllowed(); await loadCountries(); renderNotice(); renderRank(); renderCountry(); renderBanner(); if (++tickN % 20 === 1) await loadNews(); renderTicker(); if (view === 'olymp') await loadOlymp(); }, 3000);
   tick(); setInterval(tick, 1000);
 })();
 </script>

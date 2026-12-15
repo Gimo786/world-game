@@ -47,6 +47,21 @@ input{width:calc(100% - 32px);margin:8px 16px;padding:12px;border-radius:12px;bo
 .plus{position:absolute;color:#FFE08A;font:700 22px "Space Grotesk",sans-serif;pointer-events:none;animation:rise .8s ease-out forwards;transform:translate(-50%,-50%);text-shadow:0 2px 6px rgba(0,0,0,.4)}
 @keyframes rise{to{transform:translate(-50%,-170%);opacity:0}}
 .c.locked{opacity:.4}
+.pick.side{width:48px;height:48px;border-radius:50%;padding:0;font-size:24px}
+#bigscore{font-size:60px}
+#ptslabel{font-size:16px}
+#leftlabel{font-size:16px}
+#leftnum{font-size:22px;font-weight:700;color:var(--text)}
+#goaltxt{font-size:17px;color:var(--text);font-weight:600}
+#invnote{font-size:15px}
+#bonusBtn{display:none;width:100%;min-height:62px;margin:14px 0 0;font-size:20px;font-weight:700;border-radius:16px;background:linear-gradient(90deg,#F5B942,#FFD97A);color:#1A1203;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,185,66,.6)}70%{box-shadow:0 0 0 14px rgba(245,185,66,0)}100%{box-shadow:0 0 0 0 rgba(245,185,66,0)}}
+#bonusDone{display:none;text-align:center;margin:14px 0 0;font-size:17px;color:var(--teal);font-weight:600}
+.step{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:17px;color:var(--dim)}
+.step .num{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700}
+.step.act{color:var(--text)}.step.act .num{border-color:var(--amber);color:var(--amber)}
+.step.done .num{background:var(--teal);border-color:var(--teal);color:#06231f}
+.pick.big{margin-top:20px;width:100%;min-height:54px;font-size:18px}
 #pageOlymp{display:none;padding:8px 16px}
 .olymp{border:2px double #D9B45A;background:linear-gradient(180deg,#14213D,#0F1A30);text-align:center}
 .olymp .oh{font:700 22px Georgia,serif;color:#F2E3B0;letter-spacing:.5px}
@@ -96,15 +111,19 @@ nav button.on{color:var(--amber);font-weight:600}
   <div id="mine"></div>
 </section>
 <section id="pageCountry">
-  <h2 class="h" id="cname" style="margin:8px 0 0;font-size:26px"></h2>
+  <div id="passRow" style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><h2 class="h" id="cname" style="margin:0;font-size:26px"></h2><button class="pick side" id="passBtn" aria-label="Passport">📜</button></div>
+  <div id="onboard"></div>
+  <div id="cbody">
   <div id="bigscore"></div>
   <div class="dim" id="ptslabel" style="text-align:center"></div>
-  <div id="coinWrap" style="position:relative"><button id="tapbtn"></button><button id="chatBtn" class="pick" aria-label="Chat" style="position:absolute;right:2px;top:6px;border-radius:50%;width:54px;height:54px;padding:0;font-size:26px">💬</button><div class="dim" id="tapcap" style="text-align:center;margin-bottom:4px"></div></div>
+  <div id="coinWrap" style="position:relative"><button id="tapbtn"></button><button id="chatBtn" class="pick" aria-label="Chat" style="position:absolute;right:2px;top:6px;border-radius:50%;width:54px;height:54px;padding:0;font-size:26px">💬</button><button class="pick side" id="colBtn" aria-label="Collection" style="position:absolute;right:6px;top:72px">🗃️</button><div class="dim" id="tapcap" style="text-align:center;margin-bottom:4px"></div></div>
   <div class="dim" style="display:flex;justify-content:space-between"><span id="leftlabel"></span><span id="leftnum"></span></div>
   <div class="b" style="height:6px"><i id="leftbar" style="height:6px;background:var(--amber)"></i></div>
-  <div class="card"><b class="h" id="fundt"></b><div class="h" id="fundn" style="font-size:24px;color:var(--red);margin:6px 0"></div><div class="dim" id="fundnote"></div><div class="b" style="height:8px;margin-top:12px"><i id="goalbar" style="height:8px;background:var(--red);width:0"></i></div><div class="dim" id="goaltxt" style="margin-top:6px"></div><button class="pick" id="bonusBtn" style="display:none;margin-top:12px;width:100%"></button></div>
+  <button class="pick" id="bonusBtn"></button><div id="bonusDone"></div>
+  <div class="card"><b class="h" id="fundt"></b><div class="h" id="fundn" style="font-size:38px;color:var(--red);margin:6px 0"></div><div class="dim" id="fundnote"></div><div class="b" style="height:8px;margin-top:12px"><i id="goalbar" style="height:8px;background:var(--red);width:0"></i></div><div class="dim" id="goaltxt" style="margin-top:6px"></div></div>
   <div class="card"><b class="h" id="invt"></b><div class="dim" id="invnote" style="margin:6px 0 10px"></div><button class="pick" id="inviteBtn" style="width:100%"></button></div>
-  <div class="row2"><div class="card"><div class="dim" id="s1"></div><b class="h" id="v1" style="font-size:22px;color:var(--teal)"></b></div><div class="card"><div class="dim" id="s2"></div><b class="h" id="v2" style="font-size:22px;color:var(--red)"></b></div></div>
+  <div class="row2"><div class="card"><div class="dim" id="s1"></div><b class="h" id="v1" style="font-size:34px;color:var(--teal)"></b></div><div class="card"><div class="dim" id="s2"></div><b class="h" id="v2" style="font-size:34px;color:var(--red)"></b></div></div>
+  </div>
 </section>
 <section id="pageOlymp">
   <div class="card olymp">
@@ -117,6 +136,7 @@ nav button.on{color:var(--amber);font-weight:600}
 <section id="pageWar">
   <div class="card"><b class="h" id="wart"></b><p class="dim" id="warp" style="font-size:15px;line-height:1.6"></p></div>
 </section>
+<div id="sheet" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6)"><div style="position:absolute;left:0;right:0;bottom:0;max-height:85%;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:22px 20px calc(24px + env(safe-area-inset-bottom))"><button id="sheetClose" style="position:absolute;right:14px;top:12px;background:none;border:0;color:var(--dim);font-size:28px">×</button><div id="sheetContent"></div></div></div>
 <nav id="nav"></nav>
 <script>
 const SB_URL = 'https://yivhclypqltmymgksfvo.supabase.co';
@@ -128,8 +148,8 @@ const SYM = Object.fromEntries('RU₽|DE€|FR€|GB£|IT€|ES€|UA₴|PLzł|R
 const flag = id => String.fromCodePoint(...[...ISO[id - 1]].map(ch => 127397 + ch.charCodeAt(0)));
 
 const T = {
- ru:{name:'Русский',olymp:'Олимпиада',olympT:'Олимпийские игры',olympNote:'Недельный зачёт: среднее число тапов на игрока. До конца недели:',players2:'Игроков',olympEmpty:'Пока нет стран, где {n}+ активных игроков',dhm:'д|ч|м',breaking:'СРОЧНО',invite:'Пригласи друзей',inviteNote:'За каждого друга из твоей страны фонд +500. Приглашено',inviteBtn:'Отправить ссылку',inviteText:'Играем за свою страну в World Game: выбери страну и тапай вместе!',community:'Игроков в игре',m1:'100 игроков: запускаем чат стран',m2:'1 000 игроков: ежедневные задания',m3:'3 000 игроков: олимпиада стран',m4:'30 000 игроков: открываем войны',m5:'1 000 000 игроков: большой сезон',goal:'До нападения',bonus:'Забрать ежедневный бонус',verifyMsg:'Чтобы выбрать страну, подтверди номер телефона в боте. Это нужно один раз.',verifyBtn:'Подтвердить номер',players:'игроков в стране',title:'Планета · 195 стран',rank:'Рейтинг',country:'Страна',war:'Война',search:'Найти страну',loading:'Загрузка…',utc:'Мировое время (UTC)',yours:'Твоя страна',place:'место',pick:'Выбрать',pickhint:'Выбери свою страну. Сменить её потом нельзя.',confirm:'Выбрать {n}? Сменить страну потом нельзя.',pickfail:'Не удалось выбрать страну',guest:'Играть можно только через Telegram: <a href="{b}">открыть бота</a>. Здесь виден только рейтинг.',nodata:'В базе пока нет стран.',none:'Ничего не найдено',tap:'Поддержать',left:'Тапов на сегодня',done:'Лимит на сегодня исчерпан, возвращайся завтра',fund:'Военный фонд',fundnote:'Копится из тапов страны. Порог нападения зависит от числа игроков, скоро.',eco:'Экономика',army:'Армия',pts:'очков страны',wart:'Война скоро',warp:'Чтобы напасть, страна копит военный фонд из тапов. Чем больше игроков, тем выше порог. После нападения фонд сгорает, а совет союза может ввести санкции.',login:'Вход',countries:'Страны',all:'Весь мир',EU:'Европа',AS:'Азия',AF:'Африка',NA:'Сев. Америка',SA:'Юж. Америка',OC:'Океания'},
- en:{name:'English',olymp:'Olympics',olympT:'Olympic Games',olympNote:'Weekly ranking: average taps per player. Ends in:',players2:'Players',olympEmpty:'No country has {n}+ active players yet',dhm:'d|h|m',breaking:'BREAKING',invite:'Invite friends',inviteNote:'Each friend joining your country adds +500 to the fund. Invited',inviteBtn:'Send link',inviteText:'Join me in World Game: pick your country and tap together!',community:'Players in game',m1:'100 players: country chat opens',m2:'1,000 players: daily quests',m3:'3,000 players: country Olympics',m4:'30,000 players: wars open',m5:'1,000,000 players: big season',goal:'Until attack',bonus:'Claim daily bonus',verifyMsg:'To choose a country, confirm your phone number in the bot. It takes one minute.',verifyBtn:'Confirm number',players:'players in country',title:'Planet · 195 countries',rank:'Ranking',country:'Country',war:'War',search:'Search country',loading:'Loading…',utc:'World time (UTC)',yours:'Your country',place:'rank',pick:'Choose',pickhint:'Choose your country. You cannot change it later.',confirm:'Choose {n}? You cannot change it later.',pickfail:'Could not choose the country',guest:'You can play only via Telegram: <a href="{b}">open the bot</a>. Only the ranking is visible here.',nodata:'No countries in the database yet.',none:'Nothing found',tap:'Support',left:'Taps left today',done:'Daily limit reached, come back tomorrow',fund:'War fund',fundnote:'Built from your country’s taps. The attack threshold depends on the number of players, coming soon.',eco:'Economy',army:'Army',pts:'country points',wart:'War is coming soon',warp:'To attack, a country builds a war fund from taps. The more players, the higher the threshold. After an attack the fund is spent, and the alliance council can impose sanctions.',login:'Login',countries:'Countries',all:'World',EU:'Europe',AS:'Asia',AF:'Africa',NA:'N. America',SA:'S. America',OC:'Oceania'},
+ ru:{name:'Русский',passT:'Паспорт гражданина',pTaps:'Тапов всего',pDays:'Активных дней',pStreak:'Серия входов',pInv:'Приглашено друзей',pRarity:'Карточка',rarityCommon:'Обычная',relocT:'Переезд в другую страну',relocRule:'Один раз можно сменить страну: нужно 10 000 тапов и 7 активных дней. После переезда страна фиксируется навсегда.',relocBtn:'Переехать',relocUsed:'Переезд уже использован',relocMsg:'Выбери новую страну. Это можно сделать один раз.',cancel:'Отмена',colT:'Коллекция',colSoon:'Скоро: заходи каждый день и получай крышку сезона. Собери 13 крышек и открой особую монету.',obTitle:'Как начать играть',ob1:'Подтверди номер телефона в боте. Это нужно один раз, без этого игра не запустится.',ob2:'Выбери свою страну на вкладке «Рейтинг».',ob3:'Тапай, забирай бонус и зови друзей.',obPick:'Выбрать страну',bonusGet:'Забрать бонус',day:'день',bonusDone:'Бонус получен ✓ Завтра',bonusMsg:'🎁 +{n} в военный фонд страны! Заходи завтра: бонус растёт.',olymp:'Олимпиада',olympT:'Олимпийские игры',olympNote:'Недельный зачёт: среднее число тапов на игрока. До конца недели:',players2:'Игроков',olympEmpty:'Пока нет стран, где {n}+ активных игроков',dhm:'д|ч|м',breaking:'СРОЧНО',invite:'Пригласи друзей',inviteNote:'За каждого друга из твоей страны фонд +500. Приглашено',inviteBtn:'Отправить ссылку',inviteText:'Играем за свою страну в World Game: выбери страну и тапай вместе!',community:'Игроков в игре',m1:'100 игроков: запускаем чат стран',m2:'1 000 игроков: ежедневные задания',m3:'3 000 игроков: олимпиада стран',m4:'30 000 игроков: открываем войны',m5:'1 000 000 игроков: большой сезон',goal:'До нападения',bonus:'Забрать ежедневный бонус',verifyMsg:'Чтобы выбрать страну, подтверди номер телефона в боте. Это нужно один раз.',verifyBtn:'Подтвердить номер',players:'игроков в стране',title:'Планета · 195 стран',rank:'Рейтинг',country:'Страна',war:'Война',search:'Найти страну',loading:'Загрузка…',utc:'Мировое время (UTC)',yours:'Твоя страна',place:'место',pick:'Выбрать',pickhint:'Выбери свою страну. Сменить её потом нельзя.',confirm:'Выбрать {n}? Сменить страну потом нельзя.',pickfail:'Не удалось выбрать страну',guest:'Играть можно только через Telegram: <a href="{b}">открыть бота</a>. Здесь виден только рейтинг.',nodata:'В базе пока нет стран.',none:'Ничего не найдено',tap:'Поддержать',left:'Тапов на сегодня',done:'Лимит на сегодня исчерпан, возвращайся завтра',fund:'Военный фонд',fundnote:'Копится из тапов страны. Порог нападения зависит от числа игроков, скоро.',eco:'Экономика',army:'Армия',pts:'очков страны',wart:'Война скоро',warp:'Чтобы напасть, страна копит военный фонд из тапов. Чем больше игроков, тем выше порог. После нападения фонд сгорает, а совет союза может ввести санкции.',login:'Вход',countries:'Страны',all:'Весь мир',EU:'Европа',AS:'Азия',AF:'Африка',NA:'Сев. Америка',SA:'Юж. Америка',OC:'Океания'},
+ en:{name:'English',passT:'Citizen passport',pTaps:'Total taps',pDays:'Active days',pStreak:'Login streak',pInv:'Friends invited',pRarity:'Card',rarityCommon:'Common',relocT:'Move to another country',relocRule:'You can change country once: 10,000 taps and 7 active days needed. After moving, your country is fixed for good.',relocBtn:'Move',relocUsed:'Move already used',relocMsg:'Pick your new country. You can do this once.',cancel:'Cancel',colT:'Collection',colSoon:'Coming soon: log in daily to get a season cap. Collect 13 caps to unlock a special coin.',obTitle:'How to start',ob1:'Confirm your phone number in the bot. One time only, the game will not start without it.',ob2:'Pick your country on the Ranking tab.',ob3:'Tap, claim your bonus and invite friends.',obPick:'Choose country',bonusGet:'Claim bonus',day:'day',bonusDone:'Bonus claimed ✓ Tomorrow',bonusMsg:'🎁 +{n} to your country war fund! Come back tomorrow: the bonus grows.',olymp:'Olympics',olympT:'Olympic Games',olympNote:'Weekly ranking: average taps per player. Ends in:',players2:'Players',olympEmpty:'No country has {n}+ active players yet',dhm:'d|h|m',breaking:'BREAKING',invite:'Invite friends',inviteNote:'Each friend joining your country adds +500 to the fund. Invited',inviteBtn:'Send link',inviteText:'Join me in World Game: pick your country and tap together!',community:'Players in game',m1:'100 players: country chat opens',m2:'1,000 players: daily quests',m3:'3,000 players: country Olympics',m4:'30,000 players: wars open',m5:'1,000,000 players: big season',goal:'Until attack',bonus:'Claim daily bonus',verifyMsg:'To choose a country, confirm your phone number in the bot. It takes one minute.',verifyBtn:'Confirm number',players:'players in country',title:'Planet · 195 countries',rank:'Ranking',country:'Country',war:'War',search:'Search country',loading:'Loading…',utc:'World time (UTC)',yours:'Your country',place:'rank',pick:'Choose',pickhint:'Choose your country. You cannot change it later.',confirm:'Choose {n}? You cannot change it later.',pickfail:'Could not choose the country',guest:'You can play only via Telegram: <a href="{b}">open the bot</a>. Only the ranking is visible here.',nodata:'No countries in the database yet.',none:'Nothing found',tap:'Support',left:'Taps left today',done:'Daily limit reached, come back tomorrow',fund:'War fund',fundnote:'Built from your country’s taps. The attack threshold depends on the number of players, coming soon.',eco:'Economy',army:'Army',pts:'country points',wart:'War is coming soon',warp:'To attack, a country builds a war fund from taps. The more players, the higher the threshold. After an attack the fund is spent, and the alliance council can impose sanctions.',login:'Login',countries:'Countries',all:'World',EU:'Europe',AS:'Asia',AF:'Africa',NA:'N. America',SA:'S. America',OC:'Oceania'},
  ja:{name:'日本語',players:'国のプレイヤー数',title:'惑星 · 195か国',rank:'ランキング',country:'国',war:'戦争',search:'国を検索',loading:'読み込み中…',utc:'世界時間 (UTC)',yours:'あなたの国',place:'位',pick:'選ぶ',pickhint:'自分の国を選んでください。後から変更できません。',confirm:'{n}を選びますか？後から変更できません。',pickfail:'国を選べませんでした',guest:'プレイはTelegram経由のみです: <a href="{b}">ボットを開く</a>。ここではランキングのみ表示されます。',nodata:'データベースにまだ国がありません。',none:'見つかりません',tap:'応援',left:'今日の残りタップ',done:'今日の上限に達しました。また明日',fund:'軍資金',fundnote:'国のタップで貯まります。攻撃のしきい値はプレイヤー数で決まります（近日公開）。',eco:'経済',army:'軍事',pts:'国のポイント',wart:'戦争は近日公開',warp:'攻撃するには、タップで軍資金を貯めます。プレイヤーが多いほどしきい値は高くなります。攻撃後は資金が消え、同盟評議会が制裁を科すことがあります。',login:'ログイン',countries:'国',all:'世界',EU:'ヨーロッパ',AS:'アジア',AF:'アフリカ',NA:'北米',SA:'南米',OC:'オセアニア'},
  zh:{name:'中文',players:'本国玩家数',title:'星球 · 195个国家',rank:'排行榜',country:'国家',war:'战争',search:'搜索国家',loading:'加载中…',utc:'世界时间 (UTC)',yours:'你的国家',place:'第',pick:'选择',pickhint:'请选择你的国家，之后无法更改。',confirm:'选择{n}？之后无法更改。',pickfail:'无法选择国家',guest:'只能通过Telegram游玩：<a href="{b}">打开机器人</a>。这里只显示排行榜。',nodata:'数据库中暂无国家。',none:'未找到',tap:'支持',left:'今日剩余点击',done:'今日次数已用完，明天再来',fund:'战争基金',fundnote:'由本国点击累积。进攻门槛取决于玩家人数，即将推出。',eco:'经济',army:'军事',pts:'国家积分',wart:'战争即将推出',warp:'要发动进攻，国家需通过点击积累战争基金。玩家越多，门槛越高。进攻后基金会被消耗，联盟理事会可以实施制裁。',login:'登录',countries:'国家',all:'全球',EU:'欧洲',AS:'亚洲',AF:'非洲',NA:'北美洲',SA:'南美洲',OC:'大洋洲'},
  de:{name:'Deutsch',players:'Spieler im Land',title:'Planet · 195 Länder',rank:'Rangliste',country:'Land',war:'Krieg',search:'Land suchen',loading:'Lädt…',utc:'Weltzeit (UTC)',yours:'Dein Land',place:'Platz',pick:'Wählen',pickhint:'Wähle dein Land. Du kannst es später nicht ändern.',confirm:'{n} wählen? Du kannst es später nicht ändern.',pickfail:'Land konnte nicht gewählt werden',guest:'Spielen geht nur über Telegram: <a href="{b}">Bot öffnen</a>. Hier ist nur die Rangliste sichtbar.',nodata:'Noch keine Länder in der Datenbank.',none:'Nichts gefunden',tap:'Unterstützen',left:'Heute übrige Taps',done:'Tageslimit erreicht, komm morgen wieder',fund:'Kriegskasse',fundnote:'Entsteht aus den Taps deines Landes. Die Angriffsschwelle hängt von der Spielerzahl ab, bald verfügbar.',eco:'Wirtschaft',army:'Armee',pts:'Länderpunkte',wart:'Krieg kommt bald',warp:'Für einen Angriff sammelt ein Land eine Kriegskasse aus Taps. Je mehr Spieler, desto höher die Schwelle. Nach dem Angriff ist die Kasse weg, und der Bündnisrat kann Sanktionen verhängen.',login:'Login',countries:'Länder',all:'Welt',EU:'Europa',AS:'Asien',AF:'Afrika',NA:'Nordamerika',SA:'Südamerika',OC:'Ozeanien'},
@@ -140,7 +160,8 @@ if (tg) { tg.ready(); tg.expand(); }
 const $ = id => document.getElementById(id);
 let L = 'ru', dn = null, countries = [], filter = 'all', view = 'rank';
 let player = null, status = 'loading', errText = '', jwt = null, remaining = 0, pending = 0, sending = false;
-let myFund = 0, allowed = null, invites = 0, news = [], tickN = 0, tickSig = '';
+let myFund = 0, allowed = null, invites = 0, news = [], tickN = 0, tickSig = '', relocating = false;
+const RELOC_TAPS = 10000, RELOC_DAYS = 7;
 
 const t = (k, v) => { let s = (T[L] && T[L][k]) || T.en[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
 const fmt = n => Number(n).toLocaleString(L);
@@ -269,8 +290,9 @@ function renderChrome() {
 }
 function renderNotice() {
   const n = $('notice'); n.style.display = 'block';
-  const canPick = status === 'ok' && !player;
-  if (errText) n.textContent = errText;
+  const canPick = status === 'ok' && (!player || relocating);
+  if (relocating) n.innerHTML = t('relocMsg') + '<br><button class="pick" id="relocCancel" style="margin-top:10px">' + t('cancel') + '</button>';
+  else if (errText) n.textContent = errText;
   else if (status === 'guest') n.innerHTML = t('guest', { b: BOT });
   else if (status === 'loading') n.textContent = t('loading');
   else if (countries.length === 0) n.textContent = t('nodata');
@@ -281,20 +303,50 @@ function renderNotice() {
 function renderRank() {
   const { ranked, rank, maxE, maxA } = ranking();
   const q = $('q').value.trim().toLowerCase();
-  const canPick = status === 'ok' && !player;
+  const canPick = status === 'ok' && (!player || relocating);
   const list = ranked.filter(c => (filter === 'all' || c.continent === filter) && (cname(c) + ' ' + c.name).toLowerCase().includes(q));
-  const okc = c => !!allowed && allowed.includes(c.id);
-  $('list').innerHTML = list.map(c => cardHtml(c, rank.get(c.id), canPick && okc(c), player && c.id === player.country_id, maxE, maxA, canPick && !!allowed && !okc(c))).join('') || `<div class="dim" style="padding:12px">${t('none')}</div>`;
+  const okc = c => relocating ? c.id !== player.country_id : (!!allowed && allowed.includes(c.id));
+  $('list').innerHTML = list.map(c => cardHtml(c, rank.get(c.id), canPick && okc(c), player && c.id === player.country_id, maxE, maxA, canPick && (relocating || !!allowed) && !okc(c))).join('') || `<div class="dim" style="padding:12px">${t('none')}</div>`;
   const mine = player && countries.find(c => c.id === player.country_id);
   $('mine').style.display = mine ? 'block' : 'none';
   if (mine) $('mine').innerHTML = cardHtml(mine, rank.get(mine.id), false, true, maxE, maxA);
   $('me').textContent = mine ? `${t('yours')}: ${flag(mine.id)} ${cname(mine)} (${t('place')} ${rank.get(mine.id)})` : '';
 }
+function openVerify() {
+  const u = BOT + '?start=phone';
+  if (tg && tg.openTelegramLink) { tg.openTelegramLink(u); setTimeout(() => { try { tg.close(); } catch (e) {} }, 500); }
+  else window.open(u, '_blank');
+}
+function openSheet(html) { $('sheetContent').innerHTML = html; $('sheet').style.display = 'block'; }
+function closeSheet() { $('sheet').style.display = 'none'; }
+function showPassport() {
+  if (!player) return;
+  const mine = countries.find(c => c.id === player.country_id); if (!mine) return;
+  const tt = player.taps_total || 0, ad = player.active_days || 0;
+  const can = !player.moved && tt >= RELOC_TAPS && ad >= RELOC_DAYS;
+  const bar = (v, max) => `<div class="b" style="height:8px"><i style="width:${Math.min(100, Math.round(v / max * 100))}%;height:8px;background:var(--teal)"></i></div>`;
+  const row = (k, v) => `<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:18px"><span class="dim" style="font-size:16px">${k}</span><b>${v}</b></div>`;
+  const reloc = player.moved
+    ? `<div class="dim">${t('relocUsed')}</div>`
+    : `<div class="dim">${t('pTaps')}: ${fmt(Math.min(tt, RELOC_TAPS))} / ${fmt(RELOC_TAPS)}</div>${bar(tt, RELOC_TAPS)}<div class="dim" style="margin-top:8px">${t('pDays')}: ${Math.min(ad, RELOC_DAYS)} / ${RELOC_DAYS}</div>${bar(ad, RELOC_DAYS)}<button class="pick big" id="relocBtn" ${can ? '' : 'disabled style="opacity:.4"'}>${t('relocBtn')}</button>`;
+  openSheet(`<div class="h" style="font-size:22px;color:var(--amber)">📜 ${t('passT')}</div><div style="font-size:30px;font-weight:700;margin:10px 0">${flag(mine.id)} ${cname(mine)}</div>${row(t('pTaps'), fmt(tt))}${row(t('pDays'), fmt(ad))}${row(t('pStreak'), fmt(player.streak || 0))}${row(t('pInv'), fmt(invites))}${row(t('pRarity'), t('rarityCommon'))}<div class="h" style="font-size:19px;margin-top:24px">${t('relocT')}</div><div class="dim" style="margin:6px 0 12px;font-size:15px">${t('relocRule')}</div>${reloc}`);
+}
+function showCollection() {
+  openSheet(`<div class="h" style="font-size:22px;color:var(--amber)">🗃️ ${t('colT')}</div><p class="dim" style="font-size:16px;line-height:1.6">${t('colSoon')}</p>`);
+}
+function renderOnboard() {
+  const verified = !!allowed, guest = status === 'guest';
+  const st = (n, done, act, txt) => `<div class="step ${done ? 'done' : act ? 'act' : ''}"><span class="num">${done ? '✓' : n}</span><span>${txt}</span></div>`;
+  const btn = guest ? '' : !verified ? `<button class="pick big" id="obVerify">${t('verifyBtn')}</button>` : `<button class="pick big" id="obPick">${t('obPick')}</button>`;
+  $('onboard').innerHTML = `<div class="card"><b class="h" style="font-size:24px">${t('obTitle')}</b>${st(1, verified, !verified, t('ob1'))}${st(2, false, verified, t('ob2'))}${st(3, false, false, t('ob3'))}${btn}</div>`;
+}
 function renderCountry() {
   const mine = player && countries.find(c => c.id === player.country_id);
   const ok = !!mine;
-  ['bigscore', 'ptslabel', 'tapbtn', 'leftbar', 'chatBtn', 'tapcap'].forEach(i => { $(i).style.display = ok ? '' : 'none'; });
-  $('cname').textContent = ok ? `${flag(mine.id)} ${cname(mine)}` : t('pickhint');
+  $('cbody').style.display = ok ? '' : 'none'; $('onboard').style.display = ok ? 'none' : 'block';
+  if (!ok) renderOnboard();
+  ['bigscore', 'ptslabel', 'tapbtn', 'leftbar', 'chatBtn', 'tapcap', 'passBtn', 'colBtn'].forEach(i => { $(i).style.display = ok ? '' : 'none'; });
+  $('cname').textContent = ok ? `${flag(mine.id)} ${cname(mine)}` : '';
   if (!ok) return;
   const left = Math.max(0, remaining - pending);
   $('bigscore').textContent = fmt(score(mine));
@@ -310,9 +362,14 @@ function renderCountry() {
   $('fundt').textContent = t('fund'); $('fundn').textContent = fmt(myFund + pending); $('fundnote').textContent = t('fundnote');
   const goal = 15000 * Math.max(1, mine.players_count || 1), pct = Math.min(100, Math.floor((myFund + pending) / goal * 100));
   $('goalbar').style.width = pct + '%'; $('goaltxt').textContent = t('goal') + ': ' + pct + '%';
-  const today = new Date().toISOString().slice(0, 10);
-  $('bonusBtn').style.display = player.last_bonus_day !== today ? 'block' : 'none';
-  $('bonusBtn').textContent = t('bonus');
+  const today = new Date().toISOString().slice(0, 10), yest = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const bonusFor = n => 100 + 50 * (Math.min(n, 7) - 1);
+  const claimed = player.last_bonus_day === today;
+  const nextN = claimed ? (player.streak || 1) + 1 : (player.last_bonus_day === yest ? (player.streak || 0) + 1 : 1);
+  $('bonusBtn').style.display = claimed ? 'none' : 'block';
+  $('bonusBtn').textContent = `🎁 ${t('bonusGet')} +${bonusFor(nextN)} · ${t('day')} ${nextN}`;
+  $('bonusDone').style.display = claimed ? 'block' : 'none';
+  $('bonusDone').textContent = `${t('bonusDone')} +${bonusFor(nextN)}`;
   $('invt').textContent = t('invite'); $('invnote').textContent = t('inviteNote') + ': ' + invites; $('inviteBtn').textContent = t('inviteBtn');
   $('s1').textContent = t('eco'); $('v1').textContent = mine.economy;
   $('s2').textContent = t('army'); $('v2').textContent = mine.military;
@@ -345,9 +402,9 @@ $('list').onclick = async e => {
   if (!e.target.dataset.id) return;
   const id = +e.target.dataset.id, c = countries.find(x => x.id === id);
   if (!confirm(t('confirm', { n: flag(id) + ' ' + cname(c) }))) return;
-  try { await api('/rest/v1/rpc/join_country', { method: 'POST', body: { p_country: id }, auth: true }); }
+  try { await api('/rest/v1/rpc/' + (relocating ? 'relocate' : 'join_country'), { method: 'POST', body: { p_country: id }, auth: true }); }
   catch (err) { alert(t('pickfail') + ': ' + err.message); return; }
-  await loadPlayer(); await loadFund(); await loadCountries(); view = 'country'; renderAll(); scrollTo(0, 0);
+  relocating = false; await loadPlayer(); await loadFund(); await loadCountries(); view = 'country'; renderAll(); scrollTo(0, 0);
 };
 $('tapbtn').onclick = e => {
   if (!player || remaining - pending <= 0) return;
@@ -355,15 +412,22 @@ $('tapbtn').onclick = e => {
   if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 };
 $('notice').onclick = e => {
-  if (e.target.id !== 'verifyBtn') return;
-  const u = BOT + '?start=phone';
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
+  if (e.target.id === 'relocCancel') { relocating = false; renderAll(); return; }
+  if (e.target.id === 'verifyBtn') openVerify();
+};
+$('passBtn').onclick = showPassport;
+$('colBtn').onclick = showCollection;
+$('sheetClose').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+$('sheetContent').onclick = e => {
+  if (e.target.id !== 'relocBtn') return;
+  relocating = true; closeSheet(); view = 'rank'; renderAll(); scrollTo(0, 0);
 };
 $('bonusBtn').onclick = async () => {
   try {
     const b = await api('/rest/v1/rpc/claim_daily', { method: 'POST', body: {}, auth: true });
     await loadPlayer(); await loadFund(); renderCountry();
-    if (b > 0 && tg && tg.showAlert) tg.showAlert('+' + b);
+    if (b > 0 && tg && tg.showAlert) tg.showAlert(t('bonusMsg', { n: b }));
   } catch (e) {}
 };
 $('chatBtn').onclick = () => {
@@ -381,6 +445,10 @@ $('ticker').onclick = e => {
   const a = e.target.closest('a'); if (!a) return;
   e.preventDefault();
   if (tg && tg.openLink) tg.openLink(a.href); else window.open(a.href, '_blank');
+};
+$('onboard').onclick = e => {
+  if (e.target.id === 'obVerify') openVerify();
+  if (e.target.id === 'obPick') { view = 'rank'; renderChrome(); renderRank(); scrollTo(0, 0); }
 };
 $('q').oninput = renderRank;
 const tick = () => {
@@ -404,7 +472,7 @@ setLang(detectLang()); $('lang').value = L;
 (async () => {
   renderAll();
   await loadCountries(); renderAll();
-  await login(); await loadCountries(); renderAll(); await loadNews(); renderTicker();
+  await login(); await loadCountries(); if (status === 'ok' && !player) view = 'country'; renderAll(); await loadNews(); renderTicker();
   setInterval(async () => { await flush(); await loadFund(); await loadInvites(); if (status === 'ok' && !player && !allowed) await loadAllowed(); await loadCountries(); renderNotice(); renderRank(); renderCountry(); renderBanner(); if (++tickN % 20 === 1) await loadNews(); renderTicker(); if (view === 'olymp') await loadOlymp(); }, 3000);
   tick(); setInterval(tick, 1000);
 })();

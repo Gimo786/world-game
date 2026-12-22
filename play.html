@@ -63,6 +63,9 @@ input{width:calc(100% - 32px);margin:8px 16px;padding:12px;border-radius:12px;bo
 .task .tt{font-size:15px;line-height:1.35}
 #tapbtn.skin{box-shadow:none;animation:none;border:0;background-size:100% 100%;background-color:transparent}
 #tapbtn.skin::before,#tapbtn.skin::after{display:none}
+#tapbtn.hit{animation:hit .28s ease-out}
+@keyframes hit{0%{transform:scale(.9) rotateX(0)}40%{transform:scale(1.07) rotateX(20deg)}100%{transform:scale(1) rotateX(0)}}
+#tapbtn.skin.hit{animation:hit .28s ease-out}
 .pick.side{width:48px;height:48px;border-radius:50%;padding:0;font-size:24px}
 #bigscore{font-size:60px}
 #ptslabel{font-size:16px}
@@ -482,7 +485,8 @@ $('list').onclick = async e => {
 $('tapbtn').onclick = e => {
   if (!player || remaining - pending <= 0) return;
   pending++; renderCountry(); popPlus(e);
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  const cb = $('tapbtn'); cb.classList.remove('hit'); void cb.offsetWidth; cb.classList.add('hit');
+  setTimeout(() => cb.classList.remove('hit'), 300);
 };
 $('notice').onclick = e => {
   if (e.target.id === 'relocCancel') { relocating = false; renderAll(); return; }

@@ -194,7 +194,13 @@ const T = {
  es:{name:'Español',players:'jugadores en el país',title:'Planeta · 195 países',rank:'Ranking',country:'País',war:'Guerra',search:'Buscar país',loading:'Cargando…',utc:'Hora mundial (UTC)',yours:'Tu país',place:'puesto',pick:'Elegir',pickhint:'Elige tu país. No podrás cambiarlo después.',confirm:'¿Elegir {n}? No podrás cambiarlo después.',pickfail:'No se pudo elegir el país',guest:'Solo se puede jugar desde Telegram: <a href="{b}">abrir el bot</a>. Aquí solo se ve el ranking.',nodata:'Aún no hay países en la base de datos.',none:'No se encontró nada',tap:'Apoyar',left:'Toques restantes hoy',done:'Límite diario alcanzado, vuelve mañana',fund:'Fondo de guerra',fundnote:'Se acumula con los toques de tu país. El umbral de ataque depende del número de jugadores, próximamente.',eco:'Economía',army:'Ejército',pts:'puntos del país',wart:'La guerra llega pronto',warp:'Para atacar, un país acumula un fondo de guerra con toques. Cuantos más jugadores, mayor el umbral. Tras el ataque el fondo se gasta y el consejo de la alianza puede imponer sanciones.',login:'Acceso',countries:'Países',all:'Mundo',EU:'Europa',AS:'Asia',AF:'África',NA:'Norteamérica',SA:'Sudamérica',OC:'Oceanía'}
 };
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  tg.ready(); tg.expand();
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  // full screen: Telegram needs a user tap to switch, so we ask on the first touch
+  const goFull = () => { if (tg.requestFullscreen && !tg.isFullscreen) { try { tg.requestFullscreen(); } catch (e) {} } };
+  document.addEventListener('pointerdown', goFull, { once: true });
+}
 const $ = id => document.getElementById(id);
 let L = 'ru', dn = null, countries = [], filter = 'all', view = 'rank';
 let player = null, status = 'loading', errText = '', jwt = null, remaining = 0, pending = 0, sending = false;

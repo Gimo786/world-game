@@ -128,11 +128,11 @@ nav button.on{color:var(--amber);font-weight:600}
 </header>
 <div id="notice"></div>
 <section id="pageRank">
-  <div class="card" id="goalBanner" style="margin:8px 16px;display:none"></div>
   <input id="q" type="search">
   <nav class="tabs" id="tabs" style="position:static;border:0;padding:4px 16px"></nav>
   <div class="dim legend"><span style="color:var(--teal)">●</span> <span id="l1"></span> &nbsp; <span style="color:var(--red)">●</span> <span id="l2"></span></div>
   <div id="list"></div>
+  <div class="card" id="goalBanner" style="margin:14px 16px 96px;display:none"></div>
   <div id="mine"></div>
 </section>
 <section id="pageCountry">
@@ -469,9 +469,11 @@ function renderCountry() {
 function renderBanner() {
   const total = countries.reduce((a, c) => a + (c.players_count || 0), 0);
   const steps = [[100, 'm1'], [1000, 'm2'], [3000, 'm3'], [10000, 'm6'], [40000, 'm7'], [100000, 'm8'], [1000000, 'm5']];
-  const st = steps.find(x => total < x[0]) || steps[steps.length - 1];
   const el = $('goalBanner'); el.style.display = countries.length ? 'block' : 'none';
-  el.innerHTML = `<div class="dim">${t('community')}: <b style="color:var(--text)">${fmt(total)}</b> / ${fmt(st[0])}</div><div class="b" style="height:6px;margin:6px 0"><i style="width:${Math.min(100, Math.round(total / st[0] * 100))}%;height:6px;background:var(--teal)"></i></div><div>${t(st[1])}</div>`;
+  el.innerHTML = `<div style="font-weight:700;margin-bottom:6px">${t('community')}: ${fmt(total)}</div>` + steps.map(([n, k]) => {
+    const ok = total >= n;
+    return `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);color:${ok ? '#7BE0A0' : 'var(--dim)'};font-weight:${ok ? 700 : 400}"><span style="width:22px;text-align:center">${ok ? '✓' : '○'}</span><span style="flex:1;font-size:15px">${t(k)}</span><span style="font-size:14px">${fmt(n)}</span></div>`;
+  }).join('');
 }
 function renderAll() { renderChrome(); renderNotice(); renderRank(); renderCountry(); renderBanner(); }
 

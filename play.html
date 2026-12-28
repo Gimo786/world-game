@@ -132,8 +132,8 @@ nav button.on{color:var(--amber);font-weight:600}
   <nav class="tabs" id="tabs" style="position:static;border:0;padding:4px 16px"></nav>
   <div class="dim legend"><span style="color:var(--teal)">●</span> <span id="l1"></span> &nbsp; <span style="color:var(--red)">●</span> <span id="l2"></span></div>
   <div id="list"></div>
-  <div class="card" id="goalBanner" style="margin:14px 16px 96px;display:none"></div>
   <div id="mine"></div>
+  <div class="card" id="goalBanner" style="margin:14px 16px 110px;display:none"></div>
 </section>
 <section id="pageCountry">
   <div id="passRow" style="margin-top:8px"><h2 class="h" id="cname" style="margin:0;font-size:28px"></h2></div>
@@ -470,6 +470,15 @@ function renderBanner() {
   const total = countries.reduce((a, c) => a + (c.players_count || 0), 0);
   const steps = [[100, 'm1'], [1000, 'm2'], [3000, 'm3'], [10000, 'm6'], [40000, 'm7'], [100000, 'm8'], [1000000, 'm5']];
   const el = $('goalBanner'); el.style.display = countries.length ? 'block' : 'none';
+  // pop-up once for each new goal reached (remembered on this device)
+  const reached = steps.filter(([n]) => total >= n).map(([n]) => n);
+  const top = reached.length ? reached[reached.length - 1] : 0;
+  const seen = Number(localStorage.getItem('goalSeen') || 0);
+  if (top > seen && seen > 0) {
+    const st = steps.find(([n]) => n === top);
+    if (st) showMsg(`🎯 ${fmt(top)}: ${t(st[1])}`);
+  }
+  if (top > seen) localStorage.setItem('goalSeen', String(top));
   el.innerHTML = `<div style="font-weight:700;margin-bottom:6px">${t('community')}: ${fmt(total)}</div>` + steps.map(([n, k]) => {
     const ok = total >= n;
     return `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);color:${ok ? '#7BE0A0' : 'var(--dim)'};font-weight:${ok ? 700 : 400}"><span style="width:22px;text-align:center">${ok ? '✓' : '○'}</span><span style="flex:1;font-size:15px">${t(k)}</span><span style="font-size:14px">${fmt(n)}</span></div>`;

@@ -518,7 +518,10 @@ async function flush() {
   try {
     const allowed = await api('/rest/v1/rpc/tap', { method: 'POST', body: { p_count: n }, auth: true });
     pending -= n; remaining = Math.max(0, remaining - allowed);
-  } catch (e) { if (/jwt|token/i.test(e.message)) await login(); }
+  } catch (e) {
+    if (/jwt|token/i.test(e.message)) await login();
+    else if (Date.now() - (window._tapErrAt || 0) > 10000) { window._tapErrAt = Date.now(); showMsg('Тапы не сохранены: ' + e.message); }
+  }
   sending = false;
 }
 
@@ -617,10 +620,9 @@ async function loadSponsor() {
 function sponsorBlock() {
   if (!sponsorTasks.length) return '';
   return `<p class="dim" style="font-size:15px;margin:18px 0 4px">Спонсорские задания</p>` + sponsorTasks.map(k => {
-    const btn = k.claimed ? `<span class="rw">✓</span>`
-      : `<button class="tbtn" data-sp-go="${esc(k.id)}" data-url="${esc(k.url)}">Перейти</button>
-         <button class="tbtn" data-sp-claim="${esc(k.id)}" ${k.clicked ? '' : 'disabled'} style="margin-left:6px">${t('claim')}</button>`;
-    return `<div class="task"><span class="tt"><b>${esc(k.title)}</b></span><span class="rw" style="margin-left:auto;margin-right:6px">+${k.reward}</span>${btn}</div>`;
+    const btn = k.claimed ? `<span class="rw" style="margin-left:auto">✓</span>`
+      : `<span style="margin-left:auto;display:flex;gap:6px;flex-shrink:0"><button class="tbtn" data-sp-go="${esc(k.id)}" data-url="${esc(k.url)}" style="padding:8px 10px">Перейти</button><button class="tbtn" data-sp-claim="${esc(k.id)}" ${k.clicked ? '' : 'disabled'} style="padding:8px 10px">${t('claim')}</button></span>`;
+    return `<div class="task" style="flex-wrap:wrap"><span class="tt" style="min-width:0;flex:1 1 40%"><b>${esc(k.title)}</b></span><span class="rw" style="margin-right:6px">+${k.reward}</span>${btn}</div>`;
   }).join('');
 }
 $('tasksBtn').onclick = async () => {

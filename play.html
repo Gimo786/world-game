@@ -520,7 +520,12 @@ async function flush() {
     pending -= n; remaining = Math.max(0, remaining - allowed);
   } catch (e) {
     if (/jwt|token/i.test(e.message)) await login();
-    else if (Date.now() - (window._tapErrAt || 0) > 10000) { window._tapErrAt = Date.now(); showMsg('Тапы не сохранены: ' + e.message); }
+    else {
+      // server refused: drop the unsaved taps so the screen does not pretend they count
+      pending = 0;
+      if (/Подпишись/i.test(e.message)) { subscribed = false; renderCountry(); }
+      if (Date.now() - (window._tapErrAt || 0) > 10000) { window._tapErrAt = Date.now(); showMsg(e.message); }
+    }
   }
   sending = false;
 }

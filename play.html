@@ -576,6 +576,25 @@ $('sheetContent').addEventListener('click', async e => {
   } catch (err) { showMsg(err.message); }
 });
 $('sheetContent').addEventListener('click', async e => {
+  const go = e.target.closest('[data-sp-go]');
+  if (go) {
+    try { await api('/rest/v1/rpc/sponsor_click', { method: 'POST', body: { p_task: go.dataset.spGo }, auth: true }); } catch (err) {}
+    const url = go.dataset.url;
+    if (typeof tg !== 'undefined' && tg.openTelegramLink && url.startsWith('https://t.me/')) tg.openTelegramLink(url); else window.open(url, '_blank');
+    await loadSponsor(); $('tasksBtn').click();
+    return;
+  }
+  const sc = e.target.closest('[data-sp-claim]');
+  if (sc) {
+    try {
+      const rw = await api('/rest/v1/rpc/sponsor_claim', { method: 'POST', body: { p_task: sc.dataset.spClaim }, auth: true });
+      await loadBablo(); showMsg(t('claimed') + ' +' + rw + ' ' + t('bablo'));
+    } catch (err) { showMsg(err.message); }
+    await loadSponsor(); $('tasksBtn').click();
+    return;
+  }
+});
+$('sheetContent').addEventListener('click', async e => {
   const cb = e.target.closest('[data-coll]'); if (!cb) return;
   try {
     const name = await api('/rest/v1/rpc/claim_collection', { method: 'POST', body: { p_code: cb.dataset.coll }, auth: true });
@@ -591,8 +610,21 @@ $('sheetContent').addEventListener('click', async e => {
     $('tasksBtn').click();
   } catch (err) { showMsg(err.message); }
 });
+let sponsorTasks = [];
+async function loadSponsor() {
+  try { sponsorTasks = await api('/rest/v1/rpc/sponsor_list', { method: 'POST', body: {}, auth: true }); } catch (e) { sponsorTasks = []; }
+}
+function sponsorBlock() {
+  if (!sponsorTasks.length) return '';
+  return `<p class="dim" style="font-size:15px;margin:18px 0 4px">Спонсорские задания</p>` + sponsorTasks.map(k => {
+    const btn = k.claimed ? `<span class="rw">✓</span>`
+      : `<button class="tbtn" data-sp-go="${esc(k.id)}" data-url="${esc(k.url)}">Перейти</button>
+         <button class="tbtn" data-sp-claim="${esc(k.id)}" ${k.clicked ? '' : 'disabled'} style="margin-left:6px">${t('claim')}</button>`;
+    return `<div class="task"><span class="tt"><b>${esc(k.title)}</b></span><span class="rw" style="margin-left:auto;margin-right:6px">+${k.reward}</span>${btn}</div>`;
+  }).join('');
+}
 $('tasksBtn').onclick = async () => {
-  await loadTasks(); await loadBablo();
+  await loadTasks(); await loadBablo(); await loadSponsor();
   const st = tasksState || {};
   const row = (ic, txt, rw, key, can, done) => {
     const btn = done ? `<span class="rw">✓</span>` : `<button class="tbtn" data-task="${key}" ${can ? '' : 'disabled'}>${t('claim')}</button>`;
@@ -604,6 +636,7 @@ $('tasksBtn').onclick = async () => {
     + row('📢', t('taskSub'), 30, 'sub', !!st.subscribed, st.sub_done)
     + row('⛏️', t('taskTaps'), 100, 'taps', !!st.taps_ok, st.taps_done)
     + row('👥', t('taskInv') + (invN ? ` (${invN})` : ''), 15 * invN, 'invite', invN > 0, false)
+    + sponsorBlock()
     + `<p class="dim" style="font-size:14px;margin-top:14px">${t('taskSoon')}</p>`);
 };
 $('colBtn').onclick = showCollection;

@@ -456,11 +456,22 @@ function showCollection() {
   renderCollectionSheet();
   loadCollection().then(() => { if ($('sheetContent').innerHTML.includes(t('colT'))) renderCollectionSheet(); });
 }
-let collTab = 'countries';
-const COLL_TABS = [['classic', 'Классика'], ['countries', 'Страны'], ['newyear', 'Новогодние'], ['brand', 'Фирменные']];
+let collTab = null;
+const COLL_TABS = [['countries', 'Страны', '🌐'], ['newyear', 'Новогодние', '🎄'], ['classic', 'Классика', '🏛️'], ['brand', 'Фирменные', '🔥']];
 function collTabsHTML() {
-  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px">` + COLL_TABS.map(([k, n]) =>
-    `<button class="tbtn" data-ctab="${k}" style="flex:1 1 40%;${collTab === k ? 'background:var(--amber);color:#111' : ''}">${n}</button>`).join('') + `</div>`;
+  const count = { countries: COUNTRY_SKINS.length, newyear: 1, classic: 2, brand: 0 };
+  if (collTab) {
+    const t0 = COLL_TABS.find(x => x[0] === collTab);
+    return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">` +
+      `<button class="tbtn" data-ctab="" style="padding:8px 12px">← Назад</button>` +
+      `<b style="font-size:17px">${t0[2]} ${t0[1]}</b></div>`;
+  }
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 4px 10px">` + COLL_TABS.map(([k, n, ic]) =>
+    `<div data-ctab="${k}" style="cursor:pointer;position:relative;padding:16px 10px 14px;border-radius:18px;background:#1b2238;border:1px solid #2a3556;text-align:center;box-shadow:6px 6px 0 #161d31,12px 12px 0 #111729">` +
+      `<div style="font-size:42px;line-height:1">${ic}</div>` +
+      `<div style="font-weight:700;margin-top:8px">${n}</div>` +
+      `<div class="dim" style="font-size:13px;margin-top:2px">${count[k] ? count[k] + ' монет' : 'Скоро'}</div>` +
+    `</div>`).join('') + `</div>`;
 }
 function renderCollectionSheet() {
   const cur = player ? (player.skin || 'gold') : 'gold';
@@ -624,7 +635,7 @@ $('sheetContent').addEventListener('click', async e => {
 });
 $('sheetContent').addEventListener('click', e => {
   const tb = e.target.closest('[data-ctab]'); if (!tb) return;
-  collTab = tb.dataset.ctab; renderCollectionSheet();
+  collTab = tb.dataset.ctab || null; renderCollectionSheet();
 });
 $('sheetContent').addEventListener('click', async e => {
   const go = e.target.closest('[data-sp-go]');
